@@ -1,0 +1,720 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Electro-Optics Metrology Lab</title>
+<meta name="claude:search" content="An interactive study site on electro-optics metrology and intrinsic standards. It walks one inch and one mile back to the SI, then lets you run live instruments: a gauge-block fringe reader, air-index calculator, uncertainty budgets, a laser rangefinder simulator, an electrical-substitution radiometer game, blackbody, photometry, Josephson and quantum Hall explorers, polygon closure, a false-accept risk simulator and drills. Styled like a handbook plate in laser red and clock blue.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Literata:opsz,wght@7..72,400;7..72,600;7..72,700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<nav class="nav" aria-label="Sections"><div class="in">
+  <a class="home" href="#top">EO metrology</a>
+  <div class="links" id="navlinks">
+    <a href="#big">Big picture</a><a href="#toolbox">Toolbox</a><a href="#sort">Sort</a><a href="#inch">One inch</a><a href="#mile">One mile</a><a href="#watts">Light to watts</a><a href="#ir">Infrared</a><a href="#eye">Photometry</a><a href="#quantum">Quantum</a><a href="#angle">Angle</a><a href="#risk">Risk</a><a href="#drills">Drills</a><a href="#path">Path</a>
+  </div>
+  <div class="prog" id="prog"><span>0 labs done</span><i><b></b></i></div>
+</div></nav>
+
+<!-- ============ HERO ============ -->
+<header class="band" id="top" style="border-top:0">
+<div class="w">
+  <div class="hero">
+    <div>
+      <h1>Electro-optics metrology, from the SI to the flightline</h1>
+      <p class="lead">Every number an EO calibration produces ends at a laser, a clock or a quantum voltage. Walk one inch and one mile back to the SI units, then run the instruments yourself.</p>
+    </div>
+    <div class="figs">
+      <div class="figbox"><div class="t">One inch: standard vs dominant term</div><div class="v">10⁻¹¹ <small>vs</small> 10⁻⁶</div><div class="d">The iodine laser beats the block's thermometer by tens of thousands of times. The thermometer sets the answer.</div></div>
+      <div class="figbox b"><div class="t">One mile: standard vs dominant term</div><div class="v">10⁻¹³ <small>vs</small> 10⁻⁴</div><div class="d">The cesium clock beats the rangefinder's trigger timing by a billion times. The trigger sets the answer.</div></div>
+    </div>
+  </div>
+  <div class="ladder-wrap"><div class="ladder" id="ladder" aria-label="Uncertainty ladder for the inch and mile chains"></div></div>
+  <div class="stations">
+    <div><h4 class="sans r">One inch chain</h4><ol id="st-inch"></ol></div>
+    <div><h4 class="sans b">One mile chain</h4><ol id="st-mile"></ol></div>
+    <div class="detail" id="st-detail" aria-live="polite"></div>
+  </div>
+  <p class="note" style="margin-top:12px">Each dot is the combined relative standard uncertainty after that link, at typical orders of magnitude. Real labs publish their own figures. Pick a station to read what happens there.</p>
+</div>
+</header>
+
+<!-- ============ BIG PICTURE ============ -->
+<section class="band" id="big">
+<div class="w">
+  <div class="kicker">The mile view</div>
+  <h2>A calibration result is a value, an uncertainty and a chain</h2>
+  <div class="two">
+    <div>
+      <p class="lead">Without the unbroken chain of comparisons back to the SI definition, a number is just an opinion. The chain is what every calibration lab is chartered to keep.</p>
+      <div class="cert" aria-label="Sample calibration result">
+        <div class="small mut">Gauge block, steel, nominal 1 in (sample result)</div>
+        <div class="val"><span class="p1">25.400 047 mm</span><span class="p2">± 0.000 036 mm (k = 2)</span><span class="p3">traceable to SI</span></div>
+        <ol class="small">
+          <li><b>Value</b>: the best estimate, already corrected to 20 °C.</li>
+          <li><b>Uncertainty</b>: an interval with a stated coverage factor, built from a budget (GUM).</li>
+          <li><b>Chain</b>: SI metre → iodine-stabilized laser → interferometer → this block, with an uncertainty at every link.</li>
+        </ol>
+      </div>
+      <h3 style="margin-top:28px">What makes a standard intrinsic</h3>
+      <p>The VIM (JCGM 200, entry 5.10) defines an <strong>intrinsic measurement standard</strong> as one based on an inherent and reproducible property of a phenomenon or substance. Its value is assigned by consensus and does not need to be established by calibrating it against another standard of the same type. The VIM's own examples are a triple-point-of-water cell, the Josephson effect and the quantum Hall effect.</p>
+      <p>The opposite is an <strong>artifact</strong>: a gauge block, a standard lamp, a calibrated detector. Artifacts drift, so they come back on a schedule.</p>
+      <p><strong>Intrinsic does not mean zero uncertainty.</strong> The physics is fixed, but you still owe an uncertainty for how well you built and ran the standard: alignment, contamination, electronics, environment.</p>
+      <p><strong>Since the 2019 SI redefinition</strong>, every unit is fixed by an exact constant, so in principle every unit can be realized intrinsically.</p>
+    </div>
+    <div class="sticky">
+      <div class="panel">
+        <h4>The US Air Force chain, top to bottom</h4>
+        <div class="pyr" id="pyr"></div>
+        <div class="detail" id="pyr-detail" style="margin-top:14px;background:var(--bg)" aria-live="polite"></div>
+        <p class="note" style="margin-top:10px">AFMETCAL (Heath, Ohio) runs the Air Force calibration program and holds engineering authority over PMEL calibrations worldwide; the contractor-operated Air Force Primary Standards Laboratory keeps the primary references. Uncertainty figures are rough orders for EO quantities.</p>
+      </div>
+    </div>
+  </div>
+  <h3 style="margin-top:36px">The seven exact constants, and two that follow from them</h3>
+  <p>Since 20 May 2019 these values are exact by definition. Everything in this site traces to them.</p>
+  <div class="consts" id="consts"></div>
+</div>
+</section>
+
+<!-- ============ TOOLBOX ============ -->
+<section class="band pan" id="toolbox">
+<div class="w">
+  <div class="kicker">The intrinsic toolbox</div>
+  <h2>In electro-optics, light becomes electricity or time</h2>
+  <div class="two even" style="margin-bottom:22px">
+    <p class="lead" style="margin:0">That is why an electrical engineer can own this field. Optical power is measured as electrical power, range is measured as time, and infrared temperature rests on metal freezing points plus Planck's law.</p>
+    <ul class="rules" style="margin:0">
+      <li><span>Optical power → electrical power</span><b>electrical substitution</b></li>
+      <li><span>Electrical units → quantum effects</span><b>Josephson, quantum Hall</b></li>
+      <li><span>A perfect photodetector needs no calibration</span><b>R = eλ / hc</b></li>
+      <li><span>IR temperature → freezing points</span><b>ITS-90 + Planck</b></li>
+    </ul>
+  </div>
+  <div class="grid-auto" id="tools"></div>
+</div>
+</section>
+
+<!-- ============ SORTER ============ -->
+<section class="band" id="sort">
+<div class="w">
+  <div class="kicker">Check yourself</div>
+  <h2>Intrinsic, primary or artifact?</h2>
+  <p class="lead">Eighteen standards you will meet in an EO lab. Sort each one. Some are traps: an atomic clock that still needs calibrating, an artifact that calibrates itself.</p>
+  <span class="goal" data-goal="sorter">Sort all eighteen with at least fourteen right</span>
+  <div class="two">
+    <div>
+      <div class="sorter-card" id="sorter-card"></div>
+      <div class="bins" id="bins">
+        <button class="btn" data-bin="I">Intrinsic<small>nature sets the value</small></button>
+        <button class="btn" data-bin="P">Primary, built<small>realizes SI from physics</small></button>
+        <button class="btn" data-bin="A">Artifact<small>value comes from calibration</small></button>
+      </div>
+      <div class="fb" id="sorter-fb" hidden></div>
+      <div class="row"><button class="btn" id="sorter-next" hidden>Next standard</button><button class="btn" id="sorter-reset">Start over</button><span class="sans small mut" id="sorter-score"></span></div>
+    </div>
+    <div class="sorted" id="sorted">
+      <div><h4>Intrinsic</h4><ul data-col="I"></ul></div>
+      <div><h4>Primary, built</h4><ul data-col="P"></ul></div>
+      <div><h4>Artifact</h4><ul data-col="A"></ul></div>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- ============ INCH ============ -->
+<section class="band red" id="inch">
+<div class="w">
+  <div class="kicker">The inch view</div>
+  <h2>One inch: from the SI to a gauge block</h2>
+  <p class="lead">Trace a 1 in gauge block, 25.4 mm exactly, back to the metre. Every step has an instrument you can run.</p>
+
+  <div class="step">
+    <div>
+      <div class="sn">Step 0</div>
+      <h3>Definitions</h3>
+      <p>The inch has been exactly 25.4 mm since 1959. The metre is the distance light travels in 1/299 792 458 of a second, and the second is 9 192 631 770 periods of the cesium-133 hyperfine transition.</p>
+      <p>So your inch is really defined by <strong>c</strong> and a <strong>cesium clock</strong>.</p>
+    </div>
+    <div class="panel">
+      <svg viewBox="0 0 520 150" class="svgtxt" style="width:100%;height:auto;display:block" aria-label="Gauge block with its length">
+        <defs><linearGradient id="gbg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#cfd5dc"/><stop offset="1" stop-color="#8d96a1"/></linearGradient></defs>
+        <polygon points="70,60 410,60 450,36 110,36" fill="#e9edf1" stroke="#5b6470"/>
+        <rect x="70" y="60" width="340" height="58" fill="url(#gbg)" stroke="#5b6470"/>
+        <polygon points="410,60 450,36 450,94 410,118" fill="#a7afb9" stroke="#5b6470"/>
+        <text x="240" y="95" text-anchor="middle" style="fill:#1b2129;font-weight:600">1 in  ·  steel</text>
+        <line x1="70" y1="134" x2="410" y2="134" stroke="currentColor" style="stroke:var(--ink)"/>
+        <line x1="70" y1="126" x2="70" y2="142" style="stroke:var(--ink)"/><line x1="410" y1="126" x2="410" y2="142" style="stroke:var(--ink)"/>
+        <text x="240" y="28" text-anchor="middle" style="fill:var(--ink)">25.4 mm exactly</text>
+        <line x1="20" y1="89" x2="62" y2="89" style="stroke:var(--red);stroke-width:3"/>
+        <text x="20" y="80" style="fill:var(--red)">633 nm</text>
+      </svg>
+      <div class="reads" id="def-reads"></div>
+    </div>
+  </div>
+
+  <div class="step">
+    <div>
+      <div class="sn">Steps 1 and 2</div>
+      <h3>The national realization, then a beat note</h3>
+      <p>The CIPM assigns a HeNe laser locked to an iodine (¹²⁷I₂) absorption line the frequency <span class="nw">473 612 353 604 kHz</span>: a vacuum wavelength of <span class="nw">632.991 212 58 nm</span>, relative standard uncertainty <span class="nw">2.1 × 10⁻¹¹</span>. The line belongs to the iodine molecule, which is what makes this standard intrinsic.</p>
+      <div class="eq">λ = c / f = 299 792 458 m/s ÷ 473 612 353 604 kHz</div>
+      <p>To transfer it, mix your lab's stabilized HeNe with the iodine laser on a fast photodiode. The detector cannot follow 474 THz, but it does follow the difference: a <strong>beat</strong> in the MHz range that a frequency counter reads directly.</p>
+      <p>Nature also gives you something for free: even a bare, unstabilized red HeNe has an adopted vacuum wavelength of 632.9908 nm at 1.5 × 10⁻⁶ relative uncertainty, because the neon gain curve pins where it can lase.</p>
+    </div>
+    <div class="panel red-ctl">
+      <h4>Heterodyne your lab laser against iodine</h4>
+      <div class="cv" style="height:150px"><canvas id="het-cv" style="width:100%;height:150px" aria-label="Beat note between two lasers"></canvas></div>
+      <div class="row"><span class="small mut">Lab laser:</span><div class="seg" id="het-pre"><button data-v="2.4" aria-pressed="true">Stabilized</button><button data-v="0.3">Well tuned</button><button data-v="-640">Unstabilized</button></div></div>
+      <div class="ctl"><label for="het-df">Offset from iodine</label><input type="range" id="het-df" min="-800" max="800" step="0.1" value="2.4"><output></output></div>
+      <div class="reads">
+        <div class="read hl"><div class="k">Counter reads beat</div><div class="v" id="het-beat"></div></div>
+        <div class="read"><div class="k">Relative offset</div><div class="v" id="het-rel"></div></div>
+        <div class="read"><div class="k">Lab laser λ (vacuum)</div><div class="v" id="het-lam"></div></div>
+        <div class="read"><div class="k">Error on 1 in if ignored</div><div class="v" id="het-err"></div></div>
+      </div>
+      <p class="note">The wave drawing shows the shape of a beat, not its true scale: the real carriers oscillate hundreds of millions of times faster than the envelope.</p>
+    </div>
+  </div>
+
+  <div class="step">
+    <div>
+      <div class="sn">Step 3</div>
+      <h3>Correct from vacuum to air</h3>
+      <div class="eq">λ<sub>air</sub> = λ<sub>vac</sub> / n, with n − 1 ≈ 2.7 × 10⁻⁴</div>
+      <p>Air slows the light, so each fringe is a little shorter than in vacuum. This calculator uses the modified Edlén equation (Birch and Downs). NIST's free Engineering Metrology Toolbox offers it alongside the Ciddor equation.</p>
+      <p>The rules of thumb, recomputed live from the equation at your conditions:</p>
+      <ul class="rules" id="air-rules"></ul>
+      <p><strong>Memorize this one:</strong> on a 1 in block, 1 ppm = 1 µin, exactly.</p>
+    </div>
+    <div class="panel red-ctl">
+      <h4>Lab air</h4>
+      <div class="ctl"><label for="air-t">Air temperature</label><input type="range" id="air-t" min="15" max="30" step="0.05" value="20"><output></output></div>
+      <div class="ctl"><label for="air-p">Pressure</label><input type="range" id="air-p" min="800" max="1050" step="0.1" value="1013.25"><output></output></div>
+      <div class="ctl"><label for="air-rh">Humidity</label><input type="range" id="air-rh" min="0" max="90" step="1" value="50"><output></output></div>
+      <div class="row"><button class="btn" id="air-std">Reset to 20 °C, 1013.25 hPa, 50 %</button><button class="btn" id="air-hill">A lab one mile up</button></div>
+      <div class="reads">
+        <div class="read"><div class="k">n − 1</div><div class="v" id="air-n"></div></div>
+        <div class="read hl"><div class="k">λ in air</div><div class="v" id="air-lam"></div></div>
+        <div class="read"><div class="k">Half-waves in 1 in</div><div class="v" id="air-fr"></div></div>
+        <div class="read"><div class="k">Shift vs reference air</div><div class="v" id="air-ppm"></div></div>
+      </div>
+      <div class="hbars" id="air-bars"></div>
+      <p class="note">Bars compare errors on a 1 in block. Forgetting air entirely costs about 270 µin, which is 6.9 µm.</p>
+    </div>
+  </div>
+
+  <div class="step">
+    <div>
+      <div class="sn">Step 4</div>
+      <h3>Count fringes</h3>
+      <div class="eq">L = (N + ε) · λ<sub>air</sub> / 2</div>
+      <p>The block is wrung to a flat platen and both are lit with the laser. Fringes on the platen and on the block's top face are offset; that offset, as a fraction of one fringe spacing, is <strong>ε</strong>.</p>
+      <p>The whole number N (about 80,276 for an inch) cannot be read off the picture. You get it either by already knowing the block to within a quarter wave, or by the <strong>method of exact fractions</strong>: read ε at several wavelengths and find the one N that makes them all agree.</p>
+      <p>Slide the dashed guides until they sit on the dark fringes of the block, read all three colors, then solve.</p>
+      <span class="goal" data-goal="fringe">Find the block's true length by exact fractions</span>
+    </div>
+    <div class="panel red-ctl">
+      <h4>Gauge block interferometer, mystery block</h4>
+      <div class="row"><span class="small mut">Laser line:</span><div class="seg" id="fr-lam"><button data-v="0" aria-pressed="true">633 nm red</button><button data-v="1">612 nm orange</button><button data-v="2">543 nm green</button></div></div>
+      <div class="cv" style="height:230px"><canvas id="fr-cv" style="width:100%;height:230px" aria-label="Interference fringes on platen and gauge block"></canvas></div>
+      <div class="ctl"><label for="fr-read">Your reading ε</label><input type="range" id="fr-read" min="0" max="0.99" step="0.01" value="0.5"><output></output></div>
+      <div class="row"><button class="btn redb" id="fr-solve">Solve by exact fractions</button><button class="btn" id="fr-peek">Show true fractions</button><button class="btn" id="fr-new">New block</button></div>
+      <div class="tbl-wrap"><table id="fr-table"></table></div>
+      <p class="sans small" id="fr-msg" aria-live="polite"></p>
+    </div>
+  </div>
+
+  <div class="step">
+    <div>
+      <div class="sn">Step 5</div>
+      <h3>Apply the corrections</h3>
+      <p><strong>Temperature.</strong> Every dimensional result is corrected to 20 °C, the reference temperature the CIPM adopted in 1931 after years of negotiation. Steel grows about 11.5 ppm/°C: 292 nm, or 11.5 µin, per degree on one inch. Being off by 0.1 °C costs 1.2 µin.</p>
+      <p><strong>Optics.</strong> Light reflects from the block and the platen with slightly different phase if their materials differ, and a thin wringing film sits between them. Matching materials cancels most of the phase term; the film, of order 10 nm, is measured for the technique. A finite light-source aperture adds an obliquity correction of about L·D²/16f², typically a fraction of a ppm.</p>
+    </div>
+    <div class="panel red-ctl">
+      <h4>Thermal expansion on one inch</h4>
+      <div class="row"><label class="small mut" for="th-mat">Block material</label><select id="th-mat">
+        <option value="11.5">Steel, 11.5 ppm/°C</option>
+        <option value="9.2">Zirconia ceramic, 9.2 ppm/°C</option>
+        <option value="8.4">Chrome carbide, 8.4 ppm/°C</option>
+        <option value="4.5">Tungsten carbide, about 4.5 ppm/°C</option>
+      </select></div>
+      <div class="ctl"><label for="th-t">Block temperature</label><input type="range" id="th-t" min="17" max="24" step="0.01" value="20.3"><output></output></div>
+      <div class="fig short" id="th-fig" style="height:150px;min-height:150px"></div>
+      <div class="reads">
+        <div class="read hl"><div class="k">Length change</div><div class="v" id="th-dl"></div></div>
+        <div class="read"><div class="k">In microinches</div><div class="v" id="th-uin"></div></div>
+        <div class="read"><div class="k">Error if not corrected</div><div class="v" id="th-ppm"></div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="step">
+    <div>
+      <div class="sn">Step 6</div>
+      <h3>Look at what actually dominates</h3>
+      <p>NIST's dimensional group lists thermometer calibration, the block's expansion coefficient, elastic deformation and the air-index correction among its major Type B uncertainty sources. The laser does not make that list.</p>
+      <p>Build the budget yourself. Each row is a standard uncertainty times its sensitivity coefficient, combined by root-sum-square. Try the presets, then try to get the expanded uncertainty under 1 µin.</p>
+      <p>In practice, <strong>your thermometer is your real standard</strong>.</p>
+      <span class="goal" data-goal="inchbudget">Get U (k = 2) under 1 µin on the inch budget</span>
+    </div>
+    <div class="panel red-ctl"><h4>Uncertainty budget, 1 in steel block by interferometry</h4><div id="bud-inch"></div></div>
+  </div>
+
+  <div class="step">
+    <div>
+      <div class="sn">Step 7</div>
+      <h3>Down the chain</h3>
+      <p>Most blocks never see an interferometer. They are compared mechanically against masters that were. The chain runs master blocks → comparator → PMEL working blocks → the micrometer on the flightline.</p>
+      <p>Each link adds uncertainty, from the comparator and from probe contact deformation, and each link must pass its test uncertainty ratio: tolerance divided by the expanded uncertainty of the calibration, at least 4 : 1 by the traditional rule.</p>
+      <p>Notice where the micrometer's TUR goes when its own resolution enters the budget. The standard is rarely the problem.</p>
+      <span class="goal" data-goal="chain">Make every link pass 4 : 1</span>
+    </div>
+    <div class="panel red-ctl"><h4>Chain from master to micrometer</h4><div id="chain-inch"></div></div>
+  </div>
+</div>
+</section>
+
+<!-- ============ MILE ============ -->
+<section class="band blue" id="mile">
+<div class="w">
+  <div class="kicker">The mile view, made literal</div>
+  <h2>One mile: from the SI to a laser rangefinder</h2>
+  <p class="lead">The international mile is 1609.344 m exactly. No mile-long artifact exists: the distance is a time measurement.</p>
+
+  <div class="step">
+    <div>
+      <div class="sn">Step 0</div>
+      <h3>Definitions and physics</h3>
+      <div class="eq">R = c · t / (2 n<sub>g</sub>)</div>
+      <p>This is the international mile; the US survey mile was retired after 2022. n<sub>g</sub> is the <strong>group</strong> index of air, because a pulse travels at the group velocity.</p>
+      <p>In vacuum the round trip takes 10.7364 µs. Fire the rangefinder, slowed down about 300,000 times.</p>
+    </div>
+    <div class="panel blue-ctl">
+      <div class="cv" style="height:170px"><canvas id="shot-cv" style="width:100%;height:170px" aria-label="Laser pulse travelling one mile and back"></canvas></div>
+      <div class="row"><button class="btn blueb" id="shot-fire">Fire</button><div class="seg" id="shot-air"><button data-v="0" aria-pressed="true">Vacuum</button><button data-v="1">Lab-standard air</button></div></div>
+      <div class="reads">
+        <div class="read hlb"><div class="k">Round-trip time</div><div class="v" id="shot-t">0.0000 µs</div></div>
+        <div class="read"><div class="k">Range shown if air ignored</div><div class="v" id="shot-r">–</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="step">
+    <div>
+      <div class="sn">Step 1</div>
+      <h3>Air</h3>
+      <p>With n<sub>g</sub> ≈ 1.00027 the round trip stretches to about 10.7393 µs. Ignore the air and you are off by about 0.43 m at a mile.</p>
+      <p>But the correction itself is forgiving: a 10 °C swing in air temperature changes it by only about 1.5 cm. Try it.</p>
+    </div>
+    <div class="panel blue-ctl">
+      <div class="row"><span class="small mut">Laser:</span><div class="seg" id="mair-lam"><button data-v="905">905 nm diode</button><button data-v="1064" aria-pressed="true">1064 nm Nd:YAG</button><button data-v="1550">1.5 µm eye-safe</button></div></div>
+      <div class="ctl"><label for="mair-t">Air temperature</label><input type="range" id="mair-t" min="-30" max="50" step="0.5" value="20"><output></output></div>
+      <div class="ctl"><label for="mair-p">Pressure</label><input type="range" id="mair-p" min="700" max="1050" step="1" value="1013"><output></output></div>
+      <div class="ctl"><label for="mair-rh">Humidity</label><input type="range" id="mair-rh" min="0" max="100" step="1" value="50"><output></output></div>
+      <div class="reads">
+        <div class="read"><div class="k">Group index n<sub>g</sub></div><div class="v" id="mair-ng"></div></div>
+        <div class="read hlb"><div class="k">Round trip, 1 mile</div><div class="v" id="mair-t2"></div></div>
+        <div class="read"><div class="k">Error if air ignored</div><div class="v" id="mair-err"></div></div>
+        <div class="read"><div class="k">Error if T off by 10 °C</div><div class="v" id="mair-d10"></div></div>
+      </div>
+      <p class="note">Edlén's equation is fitted to visible light; beyond it, use Ciddor for real work. The extrapolation is fine for this lesson.</p>
+    </div>
+  </div>
+
+  <div class="step">
+    <div>
+      <div class="sn">Step 2</div>
+      <h3>The clock</h3>
+      <p>A timebase that is off by 1 ppm costs only 1.6 mm at a mile. A cesium standard near 10⁻¹³ contributes essentially nothing, and even a decent crystal oscillator is fine.</p>
+      <p>Here the intrinsic standard is far better than the job needs, so the risk does not live in the clock.</p>
+    </div>
+    <div class="panel blue-ctl">
+      <div class="row"><div class="seg" id="clk-pre"><button data-v="-13" aria-pressed="true">Cesium</button><button data-v="-11">GPS rubidium</button><button data-v="-8">OCXO</button><button data-v="-6">TCXO</button><button data-v="-4.3">Cheap crystal</button></div></div>
+      <div class="ctl"><label for="clk-e">Fractional frequency error</label><input type="range" id="clk-e" min="-14" max="-3" step="0.1" value="-13"><output></output></div>
+      <div class="hbars" id="clk-bars"></div>
+      <p class="note">Bars on a log scale, from 1 nm to 10 m. The timing term from Step 4 is shown for scale.</p>
+    </div>
+  </div>
+
+  <div class="step">
+    <div>
+      <div class="sn">Step 3</div>
+      <h3>Two ways to test</h3>
+      <p><strong>Outdoor range.</strong> The traditional method: fire at targets set at several surveyed ranges.</p>
+      <p><strong>Range simulator.</strong> Catch the outgoing pulse, let a programmed delay run out, then send a return pulse into the rangefinder's receiver, scaled to the energy the unit actually transmitted. Older designs did this passively with a long fiber, a mirror at the far end and a collimator. Programmable digital delay generators are typical now.</p>
+      <p>What gets calibrated is the delay itself, with a time-interval counter referenced to a rubidium or GPS-disciplined oscillator. The fixed internal delays of cables, detector and electronics are calibrated out as a zero offset.</p>
+    </div>
+    <div class="panel blue-ctl">
+      <h4>Program the simulator</h4>
+      <div class="fig short" id="sim-fig" style="height:170px;min-height:170px"></div>
+      <div class="ctl"><label for="sim-r">Simulated range</label><input type="range" id="sim-r" min="100" max="10000" step="1" value="1609"><output></output></div>
+      <div class="ctl"><label for="sim-off">Internal zero offset</label><input type="range" id="sim-off" min="0" max="60" step="0.1" value="23.4"><output></output></div>
+      <div class="row"><button class="btn" id="sim-forget" aria-pressed="false">Forget the zero offset</button></div>
+      <div class="reads">
+        <div class="read"><div class="k">True round trip</div><div class="v" id="sim-rt"></div></div>
+        <div class="read hlb"><div class="k">Delay to program</div><div class="v" id="sim-d"></div></div>
+        <div class="read"><div class="k">Rangefinder will read</div><div class="v" id="sim-read"></div></div>
+        <div class="read"><div class="k">Range error</div><div class="v" id="sim-err"></div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="step">
+    <div>
+      <div class="sn">Step 4</div>
+      <h3>What actually dominates: timing</h3>
+      <div class="eq">1 ns of timing error = 15 cm of range (about 5.9 in)</div>
+      <p><strong>Range walk.</strong> A leading-edge threshold detector fires when the return crosses a fixed voltage. A strong return crosses sooner than a weak one, so the same target reads shorter when the signal is strong.</p>
+      <p>A good procedure therefore checks several simulated ranges at several return levels. Better receivers use a constant-fraction discriminator, which triggers at a fixed fraction of the pulse's own peak.</p>
+      <span class="goal" data-goal="walk">Kill range walk with a constant-fraction trigger</span>
+    </div>
+    <div class="panel blue-ctl">
+      <div class="row"><span class="small mut">Trigger:</span><div class="seg" id="walk-mode"><button data-v="le" aria-pressed="true">Leading edge</button><button data-v="cfd">Constant fraction</button></div></div>
+      <div class="ctl"><label for="walk-db">Return strength</label><input type="range" id="walk-db" min="0" max="30" step="0.5" value="18"><output></output></div>
+      <div class="ctl"><label for="walk-th">Threshold</label><input type="range" id="walk-th" min="0.02" max="0.5" step="0.01" value="0.1"><output></output></div>
+      <div class="fig short" id="walk-fig"></div>
+      <div class="reads">
+        <div class="read hlb"><div class="k">Trigger shift vs weakest</div><div class="v" id="walk-dt"></div></div>
+        <div class="read"><div class="k">Range error</div><div class="v" id="walk-dr"></div></div>
+      </div>
+      <div class="fig short" id="walk-curve"></div>
+      <div class="legend"><span><i style="background:var(--blue)"></i>Leading edge</span><span><i style="background:var(--ink)"></i>Constant fraction</span></div>
+    </div>
+  </div>
+
+  <div class="step">
+    <div>
+      <div class="sn">Step 5</div>
+      <h3>Everything else traces back to the same toolbox</h3>
+      <div class="tbl-wrap"><table class="stack">
+        <thead><tr><th>Parameter</th><th>Traces through</th><th>To</th></tr></thead>
+        <tbody>
+          <tr><td data-l="Parameter">Pulse energy</td><td data-l="Through">Laser energy meter → calorimeter</td><td data-l="To">Electrical watt</td></tr>
+          <tr><td data-l="Parameter">Wavelength, 1064 nm or about 1.5 µm</td><td data-l="Through">Spectrometer or wavemeter</td><td data-l="To">Atomic lines</td></tr>
+          <tr><td data-l="Parameter">Pulse rate and codes</td><td data-l="Through">Counter</td><td data-l="To">Cesium</td></tr>
+          <tr><td data-l="Parameter">Divergence and boresight</td><td data-l="Through">Autocollimator</td><td data-l="To">Angle closure</td></tr>
+          <tr><td data-l="Parameter">Receiver sensitivity</td><td data-l="Through">Calibrated attenuators</td><td data-l="To">Ratio measurements</td></tr>
+        </tbody>
+      </table></div>
+      <p style="margin-top:14px">The budget on the right is for checking a rangefinder at one simulated mile. Switch the simulator between a digital delay and a passive fiber line to see a new term appear.</p>
+    </div>
+    <div class="panel blue-ctl"><h4>Uncertainty budget, rangefinder at 1 mile on a simulator</h4><div id="bud-mile"></div></div>
+  </div>
+</div>
+</section>
+
+<!-- ============ WATTS ============ -->
+<section class="band" id="watts">
+<div class="w">
+  <div class="kicker">Optical power</div>
+  <h2>Turn light into watts you can trust</h2>
+  <div class="two">
+    <div>
+      <p class="lead">Light heats a blackened cavity. A shutter then blocks the beam, and an electrical heater supplies whatever power holds the cavity at the same temperature. That electrical power equals the optical power.</p>
+      <p>At the top of the US chain sits NIST's Primary Optical Watt Radiometer (POWR), a cryogenic electrical-substitution radiometer, with uncertainty near 0.02 % from 1 µW to 1 mW. Laser power and energy meter calibrations further down rest on calorimeters that are calibrated electrically, tied to the SI through electrical standards.</p>
+      <p><strong>You are the servo.</strong> Hold the cavity on its setpoint with the shutter closed, then open it and hold it again. The heater power you saved is the laser power.</p>
+      <span class="goal" data-goal="esr">Measure the hidden laser to within 0.5 %</span>
+      <h3 style="margin-top:20px">Why it works so well</h3>
+      <p>The heater power is V × I. V is read on a voltmeter traced to a Josephson array; I is read as a voltage across a resistor traced to the quantum Hall effect. The only optical corrections left are the cavity's absorptance (better than 0.9999 in a cryogenic cavity), window losses and scattered light.</p>
+    </div>
+    <div class="panel">
+      <h4>Electrical-substitution radiometer</h4>
+      <svg id="esr-svg" viewBox="0 0 520 150" style="width:100%;height:auto;display:block" class="svgtxt" aria-label="Radiometer schematic"></svg>
+      <div class="cv" style="height:170px;margin-top:8px"><canvas id="esr-cv" style="width:100%;height:170px" aria-label="Cavity temperature strip chart"></canvas></div>
+      <div class="row"><button class="btn" id="esr-shutter" aria-pressed="false">Open shutter</button><button class="btn" id="esr-auto" aria-pressed="false">Auto servo</button><button class="btn" id="esr-new">New laser</button></div>
+      <div class="ctl"><label for="esr-heat">Heater power</label><input type="range" id="esr-heat" min="0" max="3" step="0.001" value="1.2"><output></output></div>
+      <div class="row"><button class="btn" id="esr-dn">− 0.001 mW</button><button class="btn" id="esr-up">+ 0.001 mW</button></div>
+      <div class="reads">
+        <div class="read hl"><div class="k">Cavity above sink</div><div class="v" id="esr-t"></div></div>
+        <div class="read"><div class="k">Heater V × I</div><div class="v" id="esr-vi" style="font-size:15px"></div></div>
+        <div class="read"><div class="k">Held, shutter closed</div><div class="v" id="esr-pc">–</div></div>
+        <div class="read"><div class="k">Held, shutter open</div><div class="v" id="esr-po">–</div></div>
+      </div>
+      <p class="sans small" id="esr-msg" aria-live="polite">Setpoint is 20.000 mK above the heat sink. Hold within ±0.02 mK for 3 s to record a reading.</p>
+    </div>
+  </div>
+
+  <div class="two" style="margin-top:44px">
+    <div>
+      <h3>A perfect photodetector needs no calibration</h3>
+      <div class="eq">R(λ) = e λ / h c ≈ λ / 1239.84 nm · A/W</div>
+      <p>If every photon makes exactly one electron, the responsivity depends only on wavelength and constants. At 633 nm that is <span class="nw">0.5105 A/W</span>.</p>
+      <p>Real predictable quantum efficient detectors (PQEDs), built from induced-junction silicon photodiodes, match that ideal within about 0.02 % from 450 to 850 nm. Ordinary silicon falls away in the blue, where photons are absorbed near the surface, and in the near infrared, where silicon stops absorbing at its 1.12 eV band gap.</p>
+    </div>
+    <div class="panel">
+      <div class="fig" id="qd-fig"></div>
+      <div class="legend"><span><i style="background:var(--red)"></i>Ideal quantum detector</span><span><i class="dash" style="color:var(--mut)"></i>Typical silicon photodiode (illustrative)</span></div>
+      <div class="ctl"><label for="qd-lam">Wavelength</label><input type="range" id="qd-lam" min="250" max="1150" step="1" value="633"><output></output></div>
+      <div class="ctl"><label for="qd-p">Optical power</label><input type="range" id="qd-p" min="-6" max="-1" step="0.1" value="-3"><output></output></div>
+      <div class="reads">
+        <div class="read hl"><div class="k">Ideal responsivity</div><div class="v" id="qd-r"></div></div>
+        <div class="read"><div class="k">Ideal photocurrent</div><div class="v" id="qd-i"></div></div>
+        <div class="read"><div class="k">Photons per second</div><div class="v" id="qd-n"></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- ============ INFRARED ============ -->
+<section class="band ochre" id="ir">
+<div class="w">
+  <div class="kicker">Infrared radiance temperature</div>
+  <h2>Metal freezing points plus Planck's law</h2>
+  <div class="two wide">
+    <div>
+      <p class="lead">A pure metal freezes at one temperature, set by nature. Put that metal around a blackbody cavity and you have a source whose radiance Planck's law gives exactly.</p>
+      <p>The Navy's primary standards lab has long kept zinc and tin freeze-point blackbodies as fundamental references. Above the silver point, ITS-90 is defined directly by Planck's law, referenced to the silver, gold or copper freezing point.</p>
+      <p>For a thermal imager, what matters is the <strong>slope</strong>: how much band radiance changes per kelvin near 300 K. That slope is why a differential blackbody, a ΔT source, can test an imager's sensitivity with tiny temperature steps.</p>
+      <div class="tbl-wrap"><table>
+        <thead><tr><th>ITS-90 point</th><th class="num">T (K)</th><th class="num">t (°C)</th></tr></thead>
+        <tbody id="fp-tbl"></tbody>
+      </table></div>
+    </div>
+    <div class="panel">
+      <div class="row"><span class="small mut">Jump to:</span><div class="seg" id="pl-fp"></div></div>
+      <div class="ctl"><label for="pl-t">Blackbody temperature</label><input type="range" id="pl-t" min="200" max="1400" step="0.5" value="300"><output></output></div>
+      <div class="fig tall" id="pl-fig"></div>
+      <div class="legend"><span><i style="background:var(--ochre)"></i>Your blackbody</span><span><i style="background:var(--mut)"></i>300 K room</span></div>
+      <div class="reads">
+        <div class="read"><div class="k">Wien peak</div><div class="v" id="pl-peak"></div></div>
+        <div class="read"><div class="k">MWIR 3–5 µm radiance</div><div class="v" id="pl-mw"></div></div>
+        <div class="read"><div class="k">LWIR 8–12 µm radiance</div><div class="v" id="pl-lw"></div></div>
+        <div class="read"><div class="k">MWIR slope</div><div class="v" id="pl-dmw"></div></div>
+        <div class="read"><div class="k">LWIR slope</div><div class="v" id="pl-dlw"></div></div>
+      </div>
+      <div class="ctl"><label for="pl-dt">ΔT source step</label><input type="range" id="pl-dt" min="0.01" max="2" step="0.01" value="0.1"><output></output></div>
+      <p class="sans small" id="pl-dtmsg"></p>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- ============ PHOTOMETRY ============ -->
+<section class="band" id="eye">
+<div class="w">
+  <div class="kicker">Light as the eye sees it</div>
+  <h2>683 lumens per watt at 540 THz, and why night vision cares</h2>
+  <div class="two">
+    <div>
+      <p class="lead">The candela is fixed by K<sub>cd</sub> = 683 lm/W for monochromatic light at 540 × 10¹² Hz (555.016 nm in air, near the peak of the eye's daytime response). Every photometer is a filtered detector traced back to the radiometer.</p>
+      <p>Night-vision goggles see a different world: their photocathodes respond from the red into the near infrared, where the eye is nearly blind. Cockpit lighting must therefore be <strong>NVIS compatible</strong> (MIL-STD-3009): bright enough to read by eye, dark in the goggles' band. Class A goggles block below about 625 nm, Class B below about 665 nm so that red and color displays can be used.</p>
+      <p>Pick a light source. The bars compare what the eye gets with what the goggle gets, per watt.</p>
+      <div class="hbars" id="ph-src"></div>
+    </div>
+    <div class="panel">
+      <div class="row"><span class="small mut">Goggle class:</span><div class="seg" id="ph-class"><button data-v="625">Class A</button><button data-v="665" aria-pressed="true">Class B</button></div></div>
+      <div class="fig" id="ph-fig"></div>
+      <div class="legend"><span><i style="background:var(--ink)"></i>Eye, photopic V(λ)</span><span><i style="background:var(--red)"></i>Goggle response (illustrative)</span><span><i class="dash" style="color:var(--blue)"></i>Selected source</span></div>
+      <div class="row"><span class="small mut">Source:</span><div class="seg" id="ph-s"><button data-v="g" aria-pressed="true">Green LED</button><button data-v="r">Red LED</button><button data-v="a">Incandescent</button><button data-v="i">850 nm IR</button></div></div>
+      <div class="ctl"><label for="ph-lam">Single line at</label><input type="range" id="ph-lam" min="380" max="780" step="1" value="555"><output></output></div>
+      <div class="reads">
+        <div class="read hl"><div class="k">V(λ)</div><div class="v" id="ph-v"></div></div>
+        <div class="read"><div class="k">1 W of this line is</div><div class="v" id="ph-lm"></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- ============ QUANTUM ============ -->
+<section class="band pan" id="quantum">
+<div class="w">
+  <div class="kicker">Electrical units rest on quantum effects</div>
+  <h2>A voltage set by a frequency, a resistance set by h and e</h2>
+  <div class="two even">
+    <div class="panel">
+      <h4>Josephson junction under microwaves</h4>
+      <p>Irradiate a superconducting junction at frequency f and its I–V curve grows flat steps at exactly V = n · f / K<sub>J</sub>, with K<sub>J</sub> = 2e/h. No artifact involved.</p>
+      <div class="fig" id="jj-fig"></div>
+      <div class="ctl"><label for="jj-f">Microwave f</label><input type="range" id="jj-f" min="10" max="80" step="0.5" value="70"><output></output></div>
+      <div class="ctl"><label for="jj-a">Drive strength</label><input type="range" id="jj-a" min="0" max="6" step="0.05" value="1.8"><output></output></div>
+      <div class="ctl"><label for="jj-v">Array target</label><input type="range" id="jj-v" min="0.1" max="10" step="0.1" value="10"><output></output></div>
+      <div class="reads">
+        <div class="read hl"><div class="k">First step, one junction</div><div class="v" id="jj-v1"></div></div>
+        <div class="read"><div class="k">Junctions for target (n = 1)</div><div class="v" id="jj-n"></div></div>
+      </div>
+      <p class="note">Stylized RSJ picture: step widths follow Bessel functions of the drive strength.</p>
+    </div>
+    <div class="panel">
+      <h4>Quantum Hall resistance</h4>
+      <p>In a 2D electron gas at low temperature and high field, the Hall resistance locks onto plateaus at R<sub>K</sub>/i, with R<sub>K</sub> = h/e² = 25 812.807 45… Ω, while the longitudinal resistance drops to zero.</p>
+      <div class="fig short" id="qh-xy"></div>
+      <div class="fig short" id="qh-xx" style="height:130px;min-height:130px"></div>
+      <div class="legend"><span><i style="background:var(--blue)"></i>Hall resistance R<sub>xy</sub></span><span><i class="dash" style="color:var(--mut)"></i>Classical Hall line</span><span><i style="background:var(--ochre)"></i>R<sub>xx</sub>, arbitrary units</span></div>
+      <div class="ctl"><label for="qh-n">Carrier density</label><input type="range" id="qh-n" min="2" max="8" step="0.1" value="4.5"><output></output></div>
+      <div class="ctl"><label for="qh-w">Temperature</label><input type="range" id="qh-w" min="0.02" max="0.35" step="0.01" value="0.06"><output></output></div>
+      <div class="reads">
+        <div class="read hlb"><div class="k">i = 2 plateau</div><div class="v">12 906.4037 Ω</div></div>
+        <div class="read"><div class="k">Field at ν = 2</div><div class="v" id="qh-b2"></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- ============ ANGLE ============ -->
+<section class="band" id="angle">
+<div class="w">
+  <div class="kicker">Angle</div>
+  <h2>A full circle is exactly 360°, and that calibrates the polygon</h2>
+  <div class="two">
+    <div>
+      <p class="lead">Boresights and collimators trace to angle, and angle has a free intrinsic check: the faces of a polygon must add up to a full circle.</p>
+      <p>Compare each face interval of a 12-sided polygon against a fixed reference angle with an autocollimator. You do not know the reference angle's error, and you do not need to. The readings must sum to zero error around the circle, so the mean of the readings is the reference angle's error. Subtract it, and every face is calibrated.</p>
+      <p>This is <strong>closure</strong>: a self-calibration that needs no better polygon. Labs extend it by rotating the polygon against an indexing table so both are calibrated at once.</p>
+      <span class="goal" data-goal="closure">Calibrate all twelve faces by closure</span>
+    </div>
+    <div class="panel">
+      <div class="two even" style="gap:14px">
+        <div class="poly" id="poly" aria-label="Polygon on an autocollimator"></div>
+        <div>
+          <div class="row"><button class="btn redb" id="pc-meas">Measure next face</button><button class="btn" id="pc-all">Measure all</button></div>
+          <div class="row"><button class="btn pri" id="pc-solve" disabled>Apply closure</button><button class="btn" id="pc-new">New polygon</button></div>
+          <div class="reads"><div class="read"><div class="k">Faces measured</div><div class="v" id="pc-n">0 of 12</div></div><div class="read hl"><div class="k">Reference error found</div><div class="v" id="pc-ref">–</div></div></div>
+        </div>
+      </div>
+      <h4 style="margin-top:12px">Face interval errors, arc-seconds</h4>
+      <div class="dv" id="pc-dv"></div>
+      <div class="legend"><span><i style="background:var(--mut)"></i>Raw reading (includes unknown reference error)</span><span><i style="background:var(--red)"></i>After closure</span><span><i style="background:var(--ink);height:2px"></i>True error</span></div>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- ============ RISK ============ -->
+<section class="band pan" id="risk">
+<div class="w">
+  <div class="kicker">Decision risk</div>
+  <h2>TUR, false accepts and the 2 % rule</h2>
+  <div class="two wide">
+    <div>
+      <p class="lead">A calibration ends in a decision: in tolerance or not. Measurement uncertainty means some decisions are wrong.</p>
+      <p><strong>False accept</strong>: the unit is truly out of tolerance but measures in. That is the risk that reaches the aircraft. ANSI/NCSL Z540.3 caps it at 2 %, or, where it cannot be computed, asks for a TUR of at least 4 : 1.</p>
+      <p><strong>TUR</strong> here is the tolerance half-span divided by the expanded uncertainty (k = 2) of the calibration. <strong>EOPR</strong>, end-of-period reliability, is the fraction of units found in tolerance at calibration; it tells you how many units arrive near the limits.</p>
+      <p>A <strong>guard band</strong> pulls the acceptance limit inside the tolerance. It trades false accepts for false rejects.</p>
+      <span class="goal" data-goal="pfa">At TUR 2 : 1, meet the 2 % limit with a guard band</span>
+      <h3 style="margin-top:22px">Type B in one minute</h3>
+      <p>When all you know is a limit ±a, the distribution you assume sets the standard uncertainty.</p>
+      <div class="panel" style="background:var(--bg)">
+        <div class="row"><div class="seg" id="dv-dist"><button data-v="rect" aria-pressed="true">Rectangular</button><button data-v="tri">Triangular</button><button data-v="u">U-shaped</button><button data-v="norm">Normal, 95 %</button></div></div>
+        <div class="fig short" id="dv-fig" style="height:150px;min-height:150px"></div>
+        <p class="sans small" id="dv-msg"></p>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="ctl"><label for="pfa-tur">TUR</label><input type="range" id="pfa-tur" min="1" max="10" step="0.1" value="4"><output></output></div>
+      <div class="ctl"><label for="pfa-eopr">EOPR</label><input type="range" id="pfa-eopr" min="60" max="99.5" step="0.5" value="90"><output></output></div>
+      <div class="ctl"><label for="pfa-gb">Guard band</label><input type="range" id="pfa-gb" min="0" max="40" step="1" value="0"><output></output></div>
+      <div class="cv" style="height:300px;background:var(--bg);border:1px solid var(--rule)"><canvas id="pfa-cv" style="width:100%;height:300px" aria-label="Simulated calibrations, true error against measured error"></canvas></div>
+      <div class="reads">
+        <div class="read hl"><div class="k">False accept (PFA)</div><div class="v" id="pfa-a"></div></div>
+        <div class="read"><div class="k">False reject (PFR)</div><div class="v" id="pfa-r"></div></div>
+        <div class="read"><div class="k">Z540.3 2 % test</div><div class="v" id="pfa-ok"></div></div>
+      </div>
+      <div class="fig short" id="pfa-curve"></div>
+      <div class="legend"><span><i style="background:var(--red)"></i>PFA vs TUR, no guard band</span><span><i class="dash" style="color:var(--ink)"></i>With your guard band</span></div>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- ============ DRILLS ============ -->
+<section class="band" id="drills">
+<div class="w">
+  <div class="kicker">Make it reflex</div>
+  <h2>Drills: sensitivities, chains and vocabulary</h2>
+  <div class="two even">
+    <div class="panel">
+      <h4>Sensitivity reflex trainer</h4>
+      <p>Ten quick questions, 20 seconds each. The numbers change every round.</p>
+      <span class="goal" data-goal="reflex">Score 8 or more of 10</span>
+      <div id="rx"></div>
+    </div>
+    <div class="panel">
+      <h4>Trace it</h4>
+      <p>Build the chain from the SI down to the field instrument. Pick the links in order.</p>
+      <span class="goal" data-goal="trace">Trace all five chains</span>
+      <div id="tr"></div>
+    </div>
+  </div>
+  <h3 style="margin-top:36px">Speak VIM precisely</h3>
+  <p>Calibration, adjustment and verification are different things, and so are accuracy and uncertainty. Tap a card to see its meaning, then take the scenario quiz.</p>
+  <div class="cards" id="vim-cards"></div>
+  <div class="panel" style="margin-top:18px">
+    <h4>Which word fits?</h4>
+    <span class="goal" data-goal="vim">Get 8 of 10 scenarios right</span>
+    <div id="vq"></div>
+  </div>
+</div>
+</section>
+
+<!-- ============ PATH ============ -->
+<section class="band pan" id="path">
+<div class="w">
+  <div class="kicker">How to become the best at this</div>
+  <h2>Find the term that dominates, then write the procedure that controls it</h2>
+  <div class="two">
+    <div>
+      <p class="lead">The intrinsic standard is almost never the dominant term in a working-level calibration. Your value as an engineer is finding the term that is.</p>
+      <ul class="check" id="check"></ul>
+      <p class="note" style="margin-top:8px">Your ticks are kept in this browser only.</p>
+    </div>
+    <div>
+      <h3>Core reading</h3>
+      <div class="tbl-wrap"><table class="stack">
+        <thead><tr><th>Document</th><th>Why it matters</th></tr></thead>
+        <tbody>
+          <tr><td data-l="Document">VIM, JCGM 200</td><td data-l="Why">The vocabulary. Definitions you can quote in a review.</td></tr>
+          <tr><td data-l="Document">GUM, JCGM 100</td><td data-l="Why">How to build an uncertainty budget.</td></tr>
+          <tr><td data-l="Document">NIST Monograph 180, The Gauge Block Handbook</td><td data-l="Why">Free, and a masterclass in uncertainty thinking.</td></tr>
+          <tr><td data-l="Document">NIST TN 1297</td><td data-l="Why">NIST's short guide to expressing uncertainty.</td></tr>
+          <tr><td data-l="Document">ANSI/NCSL Z540.3 and its handbook</td><td data-l="Why">False-accept risk, TUR and decision rules.</td></tr>
+          <tr><td data-l="Document">ISO/IEC 17025</td><td data-l="Why">What a competent calibration lab must show.</td></tr>
+          <tr><td data-l="Document">BIPM SI Brochure and its mises en pratique</td><td data-l="Why">How each unit is realized, including the laser frequency list.</td></tr>
+          <tr><td data-l="Document">T.O. 00-20-14</td><td data-l="Why">The Air Force metrology and calibration program.</td></tr>
+        </tbody>
+      </table></div>
+      <h3 style="margin-top:26px">The question to ask every lab</h3>
+      <p class="lead" style="font-weight:600">"What's in your uncertainty budget, and what dominates it?"</p>
+      <p>Spend time in the primary lab's optical rooms and shadow a PMEL running an EO calibration. Ask it at every bench.</p>
+    </div>
+  </div>
+</div>
+</section>
+
+<footer class="band">
+<div class="w">
+  <h3>Sources and notes</h3>
+  <ul class="src">
+    <li>JCGM 200:2012, International vocabulary of metrology (VIM), entry 5.10. <a href="https://www.bipm.org/en/committees/jc/jcgm/publications">bipm.org</a></li>
+    <li>BIPM mise en pratique, iodine-stabilized He-Ne laser at 633 nm (CIPM recommended values). <a href="https://www.bipm.org/en/publications/mises-en-pratique">bipm.org</a></li>
+    <li>NIST Engineering Metrology Toolbox, refractive index of air (Edlén and Ciddor). <a href="https://emtoolbox.nist.gov/">emtoolbox.nist.gov</a></li>
+    <li>Birch and Downs, An updated Edlén equation for the refractive index of air, Metrologia 30 (1993), and correction, 31 (1994).</li>
+    <li>Doiron and Beers, The Gauge Block Handbook, NIST Monograph 180.</li>
+    <li>NIST Primary Optical Watt Radiometer (POWR) publications.</li>
+    <li>Predictable quantum efficient detector (PQED) literature.</li>
+    <li>ITS-90 fixed-point temperatures, BIPM. <a href="https://www.bipm.org/en/committees/cc/cct/publications-cc">bipm.org</a></li>
+    <li>ANSI/NCSL Z540.3-2006 and its handbook.</li>
+    <li>AFMETCAL program description, Air Force Life Cycle Management Center. <a href="https://www.aflcmc.af.mil/">aflcmc.af.mil</a></li>
+  </ul>
+  <p class="note">This is a study aid. Typical values, rules of thumb and the illustrative curves (silicon response, goggle response, source spectra) are for learning; use your lab's procedures and published references for real calibrations.</p>
+</div>
+</footer>
+
+<script src="js/core.js"></script>
+<script src="js/big.js"></script>
+<script src="js/inch.js"></script>
+<script src="js/mile.js"></script>
+<script src="js/optics.js"></script>
+<script src="js/quantum.js"></script>
+<script src="js/risk.js"></script>
+<script src="js/drills.js"></script>
+</body>
+</html>
