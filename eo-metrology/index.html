@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Electro-Optics Metrology Lab</title>
 <meta name="claude:search" content="An interactive study site on electro-optics metrology and intrinsic standards. It walks one inch and one mile back to the SI, then lets you run live instruments: a gauge-block fringe reader, air-index calculator, uncertainty budgets, a laser rangefinder simulator, an electrical-substitution radiometer game, blackbody, photometry, Josephson and quantum Hall explorers, polygon closure, a false-accept risk simulator and drills. Styled like a handbook plate in laser red and clock blue.">
+<meta name="robots" content="noindex, nofollow, noarchive">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Literata:opsz,wght@7..72,400;7..72,600;7..72,700&display=swap" rel="stylesheet">
@@ -71,7 +72,7 @@
         <h4>The US Air Force chain, top to bottom</h4>
         <div class="pyr" id="pyr"></div>
         <div class="detail" id="pyr-detail" style="margin-top:14px;background:var(--bg)" aria-live="polite"></div>
-        <p class="note" style="margin-top:10px">AFMETCAL (Heath, Ohio) runs the Air Force calibration program and holds engineering authority over PMEL calibrations worldwide; the contractor-operated Air Force Primary Standards Laboratory keeps the primary references. Uncertainty figures are rough orders for EO quantities.</p>
+        <p class="note" style="margin-top:10px">AFMETCAL (Heath, Ohio) manages Air Force metrology and keeps engineering authority for all calibrations done in PMELs, and it oversees the contractor-operated Air Force Primary Standards Laboratory. The uncertainty labels are illustrative orders of magnitude for EO quantities, not any lab's published capabilities.</p>
       </div>
     </div>
   </div>
@@ -233,7 +234,7 @@
     <div>
       <div class="sn">Step 5</div>
       <h3>Apply the corrections</h3>
-      <p><strong>Temperature.</strong> Every dimensional result is corrected to 20 °C, the reference temperature the CIPM adopted in 1931 after years of negotiation. Steel grows about 11.5 ppm/°C: 292 nm, or 11.5 µin, per degree on one inch. Being off by 0.1 °C costs 1.2 µin.</p>
+      <p><strong>Temperature.</strong> Every dimensional result is corrected to 20 °C, the reference temperature the CIPM adopted unanimously on 15 April 1931. Steel grows about 11.5 ppm/°C: 292 nm, or 11.5 µin, per degree on one inch. Being off by 0.1 °C costs 1.2 µin.</p>
       <p><strong>Optics.</strong> Light reflects from the block and the platen with slightly different phase if their materials differ, and a thin wringing film sits between them. Matching materials cancels most of the phase term; the film, of order 10 nm, is measured for the technique. A finite light-source aperture adds an obliquity correction of about L·D²/16f², typically a fraction of a ppm.</p>
     </div>
     <div class="panel red-ctl">
@@ -242,7 +243,7 @@
         <option value="11.5">Steel, 11.5 ppm/°C</option>
         <option value="9.2">Zirconia ceramic, 9.2 ppm/°C</option>
         <option value="8.4">Chrome carbide, 8.4 ppm/°C</option>
-        <option value="4.5">Tungsten carbide, about 4.5 ppm/°C</option>
+        <option value="4.5">Tungsten carbide, 4.5 ppm/°C</option>
       </select></div>
       <div class="ctl"><label for="th-t">Block temperature</label><input type="range" id="th-t" min="17" max="24" step="0.01" value="20.3"><output></output></div>
       <div class="fig short" id="th-fig" style="height:150px;min-height:150px"></div>
@@ -258,7 +259,7 @@
     <div>
       <div class="sn">Step 6</div>
       <h3>Look at what actually dominates</h3>
-      <p>NIST's dimensional group lists thermometer calibration, the block's expansion coefficient, elastic deformation and the air-index correction among its major Type B uncertainty sources. The laser does not make that list.</p>
+      <p>NIST's Gage Block Handbook (Monograph 180) works through the error sources: the thermometer, the block's expansion coefficient, elastic deformation at the contacts and the air-index correction. The laser's own uncertainty is tiny beside them.</p>
       <p>Build the budget yourself. Each row is a standard uncertainty times its sensitivity coefficient, combined by root-sum-square. Try the presets, then try to get the expanded uncertainty under 1 µin.</p>
       <p>In practice, <strong>your thermometer is your real standard</strong>.</p>
       <span class="goal" data-goal="inchbudget">Get U (k = 2) under 1 µin on the inch budget</span>
@@ -347,7 +348,7 @@
       <div class="sn">Step 3</div>
       <h3>Two ways to test</h3>
       <p><strong>Outdoor range.</strong> The traditional method: fire at targets set at several surveyed ranges.</p>
-      <p><strong>Range simulator.</strong> Catch the outgoing pulse, let a programmed delay run out, then send a return pulse into the rangefinder's receiver, scaled to the energy the unit actually transmitted. Older designs did this passively with a long fiber, a mirror at the far end and a collimator. Programmable digital delay generators are typical now.</p>
+      <p><strong>Range simulator.</strong> Catch the outgoing pulse, delay it, then send a return pulse, attenuated to a known level, back into the rangefinder's receiver. Older testers did this passively: the pulse ran down a long optical fiber to a mirror at its far end and back, so the fiber's length set the range (US patent 4,121,890, 1978). Newer test targets add programmable electronic delays that fire a pulsed laser diode after a countdown (US patent 9,110,154, 2015).</p>
       <p>What gets calibrated is the delay itself, with a time-interval counter referenced to a rubidium or GPS-disciplined oscillator. The fixed internal delays of cables, detector and electronics are calibrated out as a zero offset.</p>
     </div>
     <div class="panel blue-ctl">
@@ -417,11 +418,11 @@
   <div class="two">
     <div>
       <p class="lead">Light heats a blackened cavity. A shutter then blocks the beam, and an electrical heater supplies whatever power holds the cavity at the same temperature. That electrical power equals the optical power.</p>
-      <p>At the top of the US chain sits NIST's Primary Optical Watt Radiometer (POWR), a cryogenic electrical-substitution radiometer, with uncertainty near 0.02 % from 1 µW to 1 mW. Laser power and energy meter calibrations further down rest on calorimeters that are calibrated electrically, tied to the SI through electrical standards.</p>
+      <p>At the top of the US chain sits NIST's Primary Optical Watt Radiometer (POWR), a cryogenic electrical-substitution radiometer. NIST states its uncertainty as 0.02 % (k = 1) from 1 µW to 1 mW. Laser power and energy meter calibrations further down rest on calorimeters that are calibrated electrically, tied to the SI through electrical standards.</p>
       <p><strong>You are the servo.</strong> Hold the cavity on its setpoint with the shutter closed, then open it and hold it again. The heater power you saved is the laser power.</p>
       <span class="goal" data-goal="esr">Measure the hidden laser to within 0.5 %</span>
       <h3 style="margin-top:20px">Why it works so well</h3>
-      <p>The heater power is V × I. V is read on a voltmeter traced to a Josephson array; I is read as a voltage across a resistor traced to the quantum Hall effect. The only optical corrections left are the cavity's absorptance (better than 0.9999 in a cryogenic cavity), window losses and scattered light.</p>
+      <p>The heater power is V × I. V is read on a voltmeter traced to a Josephson array; I is read as a voltage across a resistor traced to the quantum Hall effect. The only optical corrections left are the cavity's absorptance, which is very close to 1 in a cryogenic cavity, window losses and scattered light.</p>
     </div>
     <div class="panel">
       <h4>Electrical-substitution radiometer</h4>
@@ -470,7 +471,7 @@
   <div class="two wide">
     <div>
       <p class="lead">A pure metal freezes at one temperature, set by nature. Put that metal around a blackbody cavity and you have a source whose radiance Planck's law gives exactly.</p>
-      <p>The Navy's primary standards lab has long kept zinc and tin freeze-point blackbodies as fundamental references. Above the silver point, ITS-90 is defined directly by Planck's law, referenced to the silver, gold or copper freezing point.</p>
+      <p>In 1983 the Navy's Primary Standards Department described zinc and tin freeze-point blackbodies among its fundamental reference standards. Above the silver point, ITS-90 is defined directly by Planck's law, referenced to the silver, gold or copper freezing point.</p>
       <p>For a thermal imager, what matters is the <strong>slope</strong>: how much band radiance changes per kelvin near 300 K. That slope is why a differential blackbody, a ΔT source, can test an imager's sensitivity with tiny temperature steps.</p>
       <div class="tbl-wrap"><table>
         <thead><tr><th>ITS-90 point</th><th class="num">T (K)</th><th class="num">t (°C)</th></tr></thead>
@@ -673,7 +674,7 @@
         <tbody>
           <tr><td data-l="Document">VIM, JCGM 200</td><td data-l="Why">The vocabulary. Definitions you can quote in a review.</td></tr>
           <tr><td data-l="Document">GUM, JCGM 100</td><td data-l="Why">How to build an uncertainty budget.</td></tr>
-          <tr><td data-l="Document">NIST Monograph 180, The Gauge Block Handbook</td><td data-l="Why">Free, and a masterclass in uncertainty thinking.</td></tr>
+          <tr><td data-l="Document">NIST Monograph 180, The Gage Block Handbook</td><td data-l="Why">Free, and a masterclass in uncertainty thinking.</td></tr>
           <tr><td data-l="Document">NIST TN 1297</td><td data-l="Why">NIST's short guide to expressing uncertainty.</td></tr>
           <tr><td data-l="Document">ANSI/NCSL Z540.3 and its handbook</td><td data-l="Why">False-accept risk, TUR and decision rules.</td></tr>
           <tr><td data-l="Document">ISO/IEC 17025</td><td data-l="Why">What a competent calibration lab must show.</td></tr>
@@ -691,20 +692,62 @@
 
 <footer class="band">
 <div class="w">
-  <h3>Sources and notes</h3>
-  <ul class="src">
-    <li>JCGM 200:2012, International vocabulary of metrology (VIM), entry 5.10. <a href="https://www.bipm.org/en/committees/jc/jcgm/publications">bipm.org</a></li>
-    <li>BIPM mise en pratique, iodine-stabilized He-Ne laser at 633 nm (CIPM recommended values). <a href="https://www.bipm.org/en/publications/mises-en-pratique">bipm.org</a></li>
-    <li>NIST Engineering Metrology Toolbox, refractive index of air (Edlén and Ciddor). <a href="https://emtoolbox.nist.gov/">emtoolbox.nist.gov</a></li>
-    <li>Birch and Downs, An updated Edlén equation for the refractive index of air, Metrologia 30 (1993), and correction, 31 (1994).</li>
-    <li>Doiron and Beers, The Gauge Block Handbook, NIST Monograph 180.</li>
-    <li>NIST Primary Optical Watt Radiometer (POWR) publications.</li>
-    <li>Predictable quantum efficient detector (PQED) literature.</li>
-    <li>ITS-90 fixed-point temperatures, BIPM. <a href="https://www.bipm.org/en/committees/cc/cct/publications-cc">bipm.org</a></li>
-    <li>ANSI/NCSL Z540.3-2006 and its handbook.</li>
-    <li>AFMETCAL program description, Air Force Life Cycle Management Center. <a href="https://www.aflcmc.af.mil/">aflcmc.af.mil</a></li>
-  </ul>
-  <p class="note">This is a study aid. Typical values, rules of thumb and the illustrative curves (silicon response, goggle response, source spectra) are for learning; use your lab's procedures and published references for real calibrations.</p>
+  <h3>Sources</h3>
+  <p class="note">The constants, definitions, equations and quoted figures on this page come from the published references below. Values marked typical or about, the chain uncertainties and the illustrative curves (silicon response, goggle response, source spectra) are teaching approximations, not any lab's published figures.</p>
+  <div class="srcs">
+    <div>
+      <h4>Units, vocabulary and uncertainty</h4>
+      <ul>
+        <li>BIPM, <a href="https://www.bipm.org/en/publications/si-brochure">The International System of Units (SI Brochure)</a>, 9th edition, 2019. The defining constants, and the mises en pratique for the metre and the electrical units.</li>
+        <li>JCGM 200:2012, International vocabulary of metrology (VIM), 3rd edition. <a href="https://jcgm.bipm.org/vim/en/5.10.html">Entry 5.10, intrinsic measurement standard</a>.</li>
+        <li>JCGM 100:2008, Evaluation of measurement data: Guide to the expression of uncertainty in measurement (GUM). <a href="https://www.bipm.org/en/committees/jc/jcgm/publications">JCGM publications</a>.</li>
+        <li>B. N. Taylor and C. E. Kuyatt, <a href="https://www.nist.gov/pml/nist-technical-note-1297">NIST Technical Note 1297</a>, 1994 edition.</li>
+        <li>ANSI/NCSL Z540.3-2006, Requirements for the Calibration of Measuring and Test Equipment, and its handbook.</li>
+        <li><a href="https://www.iso.org/standard/66912.html">ISO/IEC 17025:2017</a>, General requirements for the competence of testing and calibration laboratories.</li>
+      </ul>
+    </div>
+    <div>
+      <h4>Length: the inch</h4>
+      <ul>
+        <li>BIPM, <a href="https://www.bipm.org/documents/20126/41549560/M-e-P_I2_633.pdf/c4c25f25-ae65-e05d-402a-9bfc84c715c3">iodine-stabilized He-Ne laser at 633 nm</a> (CIPM 2003) and <a href="https://www.bipm.org/documents/20126/41549578/M-e-P_unstab-HeNe_633.pdf/dcc689ee-8424-4cc8-ec76-1d33d187269b">unstabilized He-Ne laser</a> (CIPM 2007), from the <a href="https://www.bipm.org/en/publications/mises-en-pratique/standard-frequencies">recommended values of standard frequencies</a>.</li>
+        <li>K. P. Birch and M. J. Downs, An updated Edlén equation for the refractive index of air, Metrologia 30, 155 (1993); correction, Metrologia 31, 315 (1994).</li>
+        <li>P. E. Ciddor, Refractive index of air: new equations for the visible and near infrared, Applied Optics 35, 1566 (1996).</li>
+        <li>NIST <a href="https://emtoolbox.nist.gov/">Engineering Metrology Toolbox</a>, refractive index of air calculators.</li>
+        <li>T. Doiron and J. Beers, <a href="https://nvlpubs.nist.gov/nistpubs/Legacy/MONO/nistmonograph180.pdf">The Gage Block Handbook</a>, NIST Monograph 180, 1995. Expansion coefficients and error sources.</li>
+        <li>T. Doiron, <a href="https://nvlpubs.nist.gov/nistpubs/jres/112/1/V112.N01.A01.pdf">20 °C: a short history of the standard reference temperature for industrial dimensional measurements</a>, J. Res. NIST 112, 1 (2007).</li>
+        <li>NIST, <a href="https://www.nist.gov/pml/us-surveyfoot">U.S. survey foot</a>: obsolete from 1 January 2023.</li>
+      </ul>
+    </div>
+    <div>
+      <h4>Time and range</h4>
+      <ul>
+        <li>SI Brochure, definition of the second (above).</li>
+        <li>L. O. Braun, <a href="https://patents.google.com/patent/US4121890">Laser rangefinder tester</a>, US patent 4,121,890, 1978: a fiber delay line with a mirror at its far end.</li>
+        <li>K. S. Bates and R. L. Peirce, <a href="https://patents.google.com/patent/US9110154">Portable programmable ladar test target</a>, US patent 9,110,154, 2015: programmable electronic delays.</li>
+      </ul>
+      <h4>Optical power and detectors</h4>
+      <ul>
+        <li>NIST, <a href="https://www.nist.gov/laboratories/tools-instruments/primary-optical-watt-radiometer-powr-facility">Primary Optical Watt Radiometer (POWR) facility</a>.</li>
+        <li>G. Porrovecchio et al., <a href="https://doi.org/10.1088/1681-7575/ac938c">Long-term spectral responsivity stability of predictable quantum efficient detectors</a>, Metrologia 59, 065008 (2022).</li>
+      </ul>
+    </div>
+    <div>
+      <h4>Infrared and photometry</h4>
+      <ul>
+        <li>H. Preston-Thomas, <a href="https://doi.org/10.1088/0026-1394/27/1/002">The International Temperature Scale of 1990 (ITS-90)</a>, Metrologia 27, 3 (1990).</li>
+        <li>J. B. MacKinnon and G. A. Walter, <a href="https://doi.org/10.1117/12.935913">Navy Primary Standards Department radiometric and photometric calibration capabilities</a>, Proc. SPIE 416 (1983).</li>
+        <li>ISO 23539:2005 / CIE S 010/E:2004, Photometry: the CIE system of physical photometry. The V(λ) values.</li>
+        <li>MIL-STD-3009, Lighting, Aircraft, Night Vision Imaging System (NVIS) Compatible: Class A (625 nm) and Class B (665 nm) goggle filters.</li>
+      </ul>
+      <h4>Air Force program</h4>
+      <ul>
+        <li>Air Force Life Cycle Management Center, <a href="https://www.aflcmc.af.mil/AFMETCAL">AFMETCAL</a>.</li>
+        <li><a href="https://en.wikipedia.org/wiki/Air_Force_Metrology_and_Calibration_Program_Office">Air Force Metrology and Calibration Program Office</a>, Wikipedia.</li>
+        <li>T.O. 00-20-14, Air Force Metrology and Calibration Program. Cited by title only; nothing on this page is taken from it.</li>
+      </ul>
+    </div>
+  </div>
+  <p class="note">A personal study aid built only from the published sources above. It is not an official Air Force, NIST or BIPM product, and it does not replace your lab's procedures.</p>
 </div>
 </footer>
 

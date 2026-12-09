@@ -190,7 +190,7 @@
     ['Compute false-accept risk for one real procedure', 'TUR against PFA, per ANSI/NCSL Z540.3.'],
     ['Master electrical substitution and the ideal quantum detector', 'Your bridge from electrical engineering to electro-optics.'],
     ['Read the VIM (JCGM 200) and the GUM (JCGM 100)', ''],
-    ['Read NIST Monograph 180, The Gauge Block Handbook', ''],
+    ['Read NIST Monograph 180, The Gage Block Handbook', ''],
     ['Read NIST TN 1297', ''],
     ['Read ANSI/NCSL Z540.3 and its handbook', ''],
     ['Read ISO/IEC 17025', ''],

@@ -346,8 +346,10 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:now
 
 footer{font-family:var(--sans);font-size:14px;color:var(--mut)}
 footer a{color:inherit}
-.src{columns:2 320px;column-gap:32px;font-size:14px;padding-left:18px}
-.src li{margin-bottom:6px;break-inside:avoid}
+.srcs{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:0 32px;margin-top:8px}
+.srcs h4{font-family:var(--sans);font-size:15px;color:var(--ink);margin:14px 0 6px}
+.srcs ul{margin:0;padding-left:18px;font-size:14px;line-height:1.45}
+.srcs li{margin-bottom:7px}
 details{font-family:var(--sans);font-size:15px}
 details summary{cursor:pointer;font-weight:500;padding:6px 0}
 
