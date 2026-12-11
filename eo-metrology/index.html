@@ -4,37 +4,62 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Electro-Optics Metrology Lab</title>
-<meta name="claude:search" content="An interactive study site on electro-optics metrology and intrinsic standards. It walks one inch and one mile back to the SI, then lets you run live instruments: a gauge-block fringe reader, air-index calculator, uncertainty budgets, a laser rangefinder simulator, an electrical-substitution radiometer game, blackbody, photometry, Josephson and quantum Hall explorers, polygon closure, a false-accept risk simulator and drills. Styled like a handbook plate in laser red and clock blue.">
+<meta name="claude:search" content="An interactive study site on electro-optics metrology and intrinsic standards. It walks one inch and one mile back to the SI, then lets you run live instruments: a gauge-block fringe reader, air-index calculator, uncertainty budgets, a laser rangefinder simulator, an electrical-substitution radiometer game, blackbody, photometry, Josephson and quantum Hall explorers, polygon closure, a false-accept risk simulator and drills. Styled like a comic book, with sound-effect lettering, optional synthesized sound and a whodunit strip about which uncertainty dominates.">
 <meta name="robots" content="noindex, nofollow, noarchive">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Literata:opsz,wght@7..72,400;7..72,600;7..72,700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bangers&family=Comic+Neue:wght@400;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
+<a class="skip" href="#case">Skip to the labs</a>
 
-<nav class="nav" aria-label="Sections"><div class="in">
-  <a class="home" href="#top">EO metrology</a>
-  <div class="links" id="navlinks">
-    <a href="#big">Big picture</a><a href="#toolbox">Toolbox</a><a href="#sort">Sort</a><a href="#inch">One inch</a><a href="#mile">One mile</a><a href="#watts">Light to watts</a><a href="#ir">Infrared</a><a href="#eye">Photometry</a><a href="#quantum">Quantum</a><a href="#angle">Angle</a><a href="#risk">Risk</a><a href="#drills">Drills</a><a href="#path">Path</a>
+<nav class="nav" aria-label="Issue navigation">
+  <div class="in">
+    <a class="home" href="#top" aria-label="Back to the cover"><span class="full">EO metrology!</span><span class="short">EO!</span></a>
+    <div class="chap">
+      <button class="arrow" id="nav-prev" aria-label="Previous chapter"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5 8 12l7 7"/></svg></button>
+      <button class="pill" id="nav-toc" aria-haspopup="dialog" aria-expanded="false" aria-controls="toc"><span class="num"></span><span class="ttl">Contents</span><span class="hint">All chapters</span><svg class="caret" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+      <button class="arrow" id="nav-next" aria-label="Next chapter"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
+    </div>
+    <div class="arcs" id="nav-arcs" aria-label="Story arcs"></div>
+    <button class="snd" id="snd" aria-pressed="false" title="Sound effects"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3z" fill="currentColor"/><path class="w" d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg><span>Sound off</span></button>
+    <button class="meter" id="prog" aria-label="Badges earned. Open the contents"><span class="lbl">Badges</span><span class="cells"></span><span class="cnt">0/12</span></button>
   </div>
-  <div class="prog" id="prog"><span>0 labs done</span><i><b></b></i></div>
-</div></nav>
+  <div class="fuse" aria-hidden="true"><div class="ticks" id="nav-ticks"></div><div class="beam" id="nav-beam"></div></div>
+</nav>
+
+<div class="toc" id="toc" role="dialog" aria-modal="true" aria-labelledby="toc-h" hidden>
+  <div class="toc-back" data-close></div>
+  <div class="toc-in">
+    <div class="toc-head">
+      <h2 id="toc-h">In this issue</h2>
+      <div class="row"><button class="btn" data-go="-1">Back to the cover</button><button class="btn pri" id="toc-x" data-close>Close</button></div>
+    </div>
+    <div class="toc-next" id="toc-next"></div>
+    <div id="toc-body"></div>
+    <p class="tip">Shortcuts: press <kbd>C</kbd> for contents, <kbd>[</kbd> and <kbd>]</kbd> to flip chapters, <kbd>Esc</kbd> to close.</p>
+  </div>
+</div>
+<div class="toast" id="toast" role="status" hidden></div>
 
 <!-- ============ HERO ============ -->
-<header class="band" id="top" style="border-top:0">
+<header class="band cover" id="top">
 <div class="w">
+  <div class="masthead"><span class="issue">Issue #1</span><span class="price">Cover price: 2.1 × 10⁻¹¹</span></div>
   <div class="hero">
     <div>
-      <h1>Electro-optics metrology, from the SI to the flightline</h1>
-      <p class="lead">Every number an EO calibration produces ends at a laser, a clock or a quantum voltage. Walk one inch and one mile back to the SI units, then run the instruments yourself.</p>
+      <h1>Electro-optics metrology!</h1>
+      <div class="subtitle">From the SI to the flightline</div>
+      <p class="lead">Every number an EO calibration produces ends at a laser, a clock or a quantum voltage. Walk one inch and one mile back to the SI units, then run the instruments yourself. Turn the sound on up top if you want the full effect.</p>
+      <div class="row"><a class="btn big pri" href="#case">Crack the case</a><a class="btn big redb" href="#inch">Walk an inch</a><a class="btn big blueb" href="#mile">Walk a mile</a></div>
     </div>
     <div class="figs">
       <div class="figbox"><div class="t">One inch: standard vs dominant term</div><div class="v">10⁻¹¹ <small>vs</small> 10⁻⁶</div><div class="d">The iodine laser beats the block's thermometer by tens of thousands of times. The thermometer sets the answer.</div></div>
       <div class="figbox b"><div class="t">One mile: standard vs dominant term</div><div class="v">10⁻¹³ <small>vs</small> 10⁻⁴</div><div class="d">The cesium clock beats the rangefinder's trigger timing by a billion times. The trigger sets the answer.</div></div>
     </div>
   </div>
-  <div class="ladder-wrap"><div class="ladder" id="ladder" aria-label="Uncertainty ladder for the inch and mile chains"></div></div>
+  <div class="splash"><div class="ladder-wrap"><div class="ladder" id="ladder" aria-label="Uncertainty ladder for the inch and mile chains"></div></div></div>
   <div class="stations">
     <div><h4 class="sans r">One inch chain</h4><ol id="st-inch"></ol></div>
     <div><h4 class="sans b">One mile chain</h4><ol id="st-mile"></ol></div>
@@ -43,6 +68,21 @@
   <p class="note" style="margin-top:12px">Each dot is the combined relative standard uncertainty after that link, at typical orders of magnitude. Real labs publish their own figures. Pick a station to read what happens there.</p>
 </div>
 </header>
+
+<!-- ============ THE CASE ============ -->
+<section class="band pan" id="case">
+<div class="w">
+  <div class="case-head">
+    <div><div class="kicker">Chapter zero</div><h2>The case of the dominant term</h2></div>
+    <span class="goal" data-goal="case">Crack both cases</span>
+  </div>
+  <p class="lead">Every standard in this story brags about its precision. Only one of them decides the answer. Tap the characters, read their alibis, then name the culprit.</p>
+  <h3>Case 1: the one-inch gauge block</h3>
+  <div class="strip" id="strip-inch"></div>
+  <h3>Case 2: the one-mile rangefinder</h3>
+  <div class="strip" id="strip-mile"></div>
+</div>
+</section>
 
 <!-- ============ BIG PICTURE ============ -->
 <section class="band" id="big">
@@ -170,7 +210,7 @@
     <div class="panel red-ctl">
       <h4>Heterodyne your lab laser against iodine</h4>
       <div class="cv" style="height:150px"><canvas id="het-cv" style="width:100%;height:150px" aria-label="Beat note between two lasers"></canvas></div>
-      <div class="row"><span class="small mut">Lab laser:</span><div class="seg" id="het-pre"><button data-v="2.4" aria-pressed="true">Stabilized</button><button data-v="0.3">Well tuned</button><button data-v="-640">Unstabilized</button></div></div>
+      <div class="row"><span class="small mut">Lab laser:</span><div class="seg" id="het-pre"><button data-v="2.4" aria-pressed="true">Stabilized</button><button data-v="0.3">Well tuned</button><button data-v="-640">Unstabilized</button></div><button class="btn pri" id="het-listen" aria-pressed="false">Listen to the beat</button></div>
       <div class="ctl"><label for="het-df">Offset from iodine</label><input type="range" id="het-df" min="-800" max="800" step="0.1" value="2.4"><output></output></div>
       <div class="reads">
         <div class="read hl"><div class="k">Counter reads beat</div><div class="v" id="het-beat"></div></div>
@@ -178,7 +218,7 @@
         <div class="read"><div class="k">Lab laser λ (vacuum)</div><div class="v" id="het-lam"></div></div>
         <div class="read"><div class="k">Error on 1 in if ignored</div><div class="v" id="het-err"></div></div>
       </div>
-      <p class="note">The wave drawing shows the shape of a beat, not its true scale: the real carriers oscillate hundreds of millions of times faster than the envelope.</p>
+      <p class="note">The wave drawing shows the shape of a beat, not its true scale: the real carriers oscillate hundreds of millions of times faster than the envelope. Listening plays two tones near 440 Hz whose wobble rate follows your offset on a compressed scale, so you hear the beat the photodiode sees.</p>
     </div>
   </div>
 
@@ -245,8 +285,9 @@
         <option value="8.4">Chrome carbide, 8.4 ppm/°C</option>
         <option value="4.5">Tungsten carbide, 4.5 ppm/°C</option>
       </select></div>
-      <div class="ctl"><label for="th-t">Block temperature</label><input type="range" id="th-t" min="17" max="24" step="0.01" value="20.3"><output></output></div>
-      <div class="fig short" id="th-fig" style="height:150px;min-height:150px"></div>
+      <div class="ctl"><label for="th-t">Block temperature</label><input type="range" id="th-t" min="17" max="32" step="0.01" value="20.3"><output></output></div>
+      <div class="fig short hold" id="th-fig" style="height:170px;min-height:170px" role="button" tabindex="0" aria-label="Press and hold to warm the gauge block with your hand"></div>
+      <p class="sans small" id="th-msg" aria-live="polite"><b>Press and hold the block</b> to pick it up with your bare hand. Let go and watch how slowly it soaks back to 20 °C.</p>
       <div class="reads">
         <div class="read hl"><div class="k">Length change</div><div class="v" id="th-dl"></div></div>
         <div class="read"><div class="k">In microinches</div><div class="v" id="th-uin"></div></div>
@@ -294,15 +335,19 @@
       <h3>Definitions and physics</h3>
       <div class="eq">R = c · t / (2 n<sub>g</sub>)</div>
       <p>This is the international mile; the US survey mile was retired after 2022. n<sub>g</sub> is the <strong>group</strong> index of air, because a pulse travels at the group velocity.</p>
-      <p>In vacuum the round trip takes 10.7364 µs. Fire the rangefinder, slowed down about 300,000 times.</p>
+      <p>In vacuum the round trip takes 10.7364 µs. Fire the rangefinder, slowed down about 300,000 times, and try to stop the clock yourself the moment the pulse gets back.</p>
+      <p>Even with that slow motion, a human stopwatch misses by tens of metres. At real speed a 0.2 s reaction time would put you 30,000 km off. That is why ranging is done with counters and trigger circuits.</p>
     </div>
     <div class="panel blue-ctl">
       <div class="cv" style="height:170px"><canvas id="shot-cv" style="width:100%;height:170px" aria-label="Laser pulse travelling one mile and back"></canvas></div>
-      <div class="row"><button class="btn blueb" id="shot-fire">Fire</button><div class="seg" id="shot-air"><button data-v="0" aria-pressed="true">Vacuum</button><button data-v="1">Lab-standard air</button></div></div>
+      <div class="row"><button class="btn big blueb" id="shot-fire">Fire!</button><button class="btn big redb" id="shot-stop" disabled>Stop!</button><div class="seg" id="shot-air"><button data-v="0" aria-pressed="true">Vacuum</button><button data-v="1">Lab-standard air</button></div></div>
       <div class="reads">
         <div class="read hlb"><div class="k">Round-trip time</div><div class="v" id="shot-t">0.0000 µs</div></div>
         <div class="read"><div class="k">Range shown if air ignored</div><div class="v" id="shot-r">–</div></div>
+        <div class="read hl"><div class="k">Your hand-timed range</div><div class="v" id="shot-hand">–</div></div>
+        <div class="read"><div class="k">Your error</div><div class="v" id="shot-herr">–</div></div>
       </div>
+      <p class="sans small" id="shot-msg" aria-live="polite">Press Fire, then press Stop when the pulse is back at the rangefinder.</p>
     </div>
   </div>
 
@@ -479,6 +524,8 @@
       </table></div>
     </div>
     <div class="panel">
+      <div class="glowbox"><canvas id="bb-cv" aria-label="The blackbody cavity as an eye or a thermal camera would see it"></canvas></div>
+      <div class="row"><span class="small mut">See it as:</span><div class="seg" id="bb-view"><button data-v="eye" aria-pressed="true">Your eye</button><button data-v="ir">A thermal camera</button></div></div>
       <div class="row"><span class="small mut">Jump to:</span><div class="seg" id="pl-fp"></div></div>
       <div class="ctl"><label for="pl-t">Blackbody temperature</label><input type="range" id="pl-t" min="200" max="1400" step="0.5" value="300"><output></output></div>
       <div class="fig tall" id="pl-fig"></div>
@@ -506,7 +553,10 @@
     <div>
       <p class="lead">The candela is fixed by K<sub>cd</sub> = 683 lm/W for monochromatic light at 540 × 10¹² Hz (555.016 nm in air, near the peak of the eye's daytime response). Every photometer is a filtered detector traced back to the radiometer.</p>
       <p>Night-vision goggles see a different world: their photocathodes respond from the red into the near infrared, where the eye is nearly blind. Cockpit lighting must therefore be <strong>NVIS compatible</strong> (MIL-STD-3009): bright enough to read by eye, dark in the goggles' band. Class A goggles block below about 625 nm, Class B below about 665 nm so that red and color displays can be used.</p>
-      <p>Pick a light source. The bars compare what the eye gets with what the goggle gets, per watt.</p>
+      <p>Pick a light source and flip between your eye and the goggles. If the cockpit light falls inside the goggles' band, they bloom and the world outside washes out.</p>
+      <div class="row"><span class="small mut">View:</span><div class="seg" id="ck-view"><button data-v="eye" aria-pressed="true">Your eye</button><button data-v="nvg">Night-vision goggles</button></div></div>
+      <div class="cockpit" id="ck" aria-label="A cockpit at night as seen by eye or through night-vision goggles"></div>
+      <p class="sans small" id="ck-msg" aria-live="polite"></p>
       <div class="hbars" id="ph-src"></div>
     </div>
     <div class="panel">
@@ -536,9 +586,11 @@
       <div class="fig" id="jj-fig"></div>
       <div class="ctl"><label for="jj-f">Microwave f</label><input type="range" id="jj-f" min="10" max="80" step="0.5" value="70"><output></output></div>
       <div class="ctl"><label for="jj-a">Drive strength</label><input type="range" id="jj-a" min="0" max="6" step="0.05" value="1.8"><output></output></div>
+      <div class="ctl"><label for="jj-i">Bias current</label><input type="range" id="jj-i" min="-8" max="8" step="0.01" value="0"><output></output></div>
       <div class="ctl"><label for="jj-v">Array target</label><input type="range" id="jj-v" min="0.1" max="10" step="0.1" value="10"><output></output></div>
       <div class="reads">
         <div class="read hl"><div class="k">First step, one junction</div><div class="v" id="jj-v1"></div></div>
+        <div class="read"><div class="k">At your bias</div><div class="v" id="jj-at"></div></div>
         <div class="read"><div class="k">Junctions for target (n = 1)</div><div class="v" id="jj-n"></div></div>
       </div>
       <p class="note">Stylized RSJ picture: step widths follow Bessel functions of the drive strength.</p>
@@ -737,6 +789,7 @@
         <li>H. Preston-Thomas, <a href="https://doi.org/10.1088/0026-1394/27/1/002">The International Temperature Scale of 1990 (ITS-90)</a>, Metrologia 27, 3 (1990).</li>
         <li>J. B. MacKinnon and G. A. Walter, <a href="https://doi.org/10.1117/12.935913">Navy Primary Standards Department radiometric and photometric calibration capabilities</a>, Proc. SPIE 416 (1983).</li>
         <li>ISO 23539:2005 / CIE S 010/E:2004, Photometry: the CIE system of physical photometry. The V(λ) values.</li>
+        <li>C. Wyman, P.-P. Sloan and P. Shirley, <a href="https://jcgt.org/published/0002/02/01/">Simple analytic approximations to the CIE XYZ color matching functions</a>, Journal of Computer Graphics Techniques 2(2), 2013. Used to draw the blackbody's glow.</li>
         <li>MIL-STD-3009, Lighting, Aircraft, Night Vision Imaging System (NVIS) Compatible: Class A (625 nm) and Class B (665 nm) goggle filters.</li>
       </ul>
       <h4>Air Force program</h4>
@@ -752,7 +805,10 @@
 </footer>
 
 <script src="js/core.js"></script>
+<script src="js/fx.js"></script>
+<script src="js/nav.js"></script>
 <script src="js/big.js"></script>
+<script src="js/case.js"></script>
 <script src="js/inch.js"></script>
 <script src="js/mile.js"></script>
 <script src="js/optics.js"></script>

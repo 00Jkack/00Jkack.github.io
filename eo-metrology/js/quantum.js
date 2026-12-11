@@ -6,33 +6,53 @@
   const fact = [1];
   for (let i = 1; i < 60; i++) fact[i] = fact[i - 1] * i;
   const J = (n, a) => { n = Math.abs(n); let s = 0; for (let k = 0; k < 30; k++) s += ((k % 2 ? -1 : 1) * (a / 2) ** (2 * k + n)) / (fact[k] * fact[k + n]); return s; };
-  const jj = { f: 70, a: 1.8, v: 10 };
-  const jjPlot = EO.plot($('#jj-fig'), () => {
+  const jj = { f: 70, a: 1.8, v: 10, i: 0, step: 0 };
+  const jjCurve = () => {
     const V1 = (jj.f * 1e9 / EO.KJ) * 1e6; // µV
     const pts = [];
     for (let n = -4; n <= 4; n++) {
       const w = 0.92 * Math.abs(J(n, jj.a));
       pts.push([2 * n - w, n * V1], [2 * n + w, n * V1]);
     }
+    return { V1, pts };
+  };
+  // voltage at a bias current: on a plateau (locked to step n) or on the ramp between plateaus
+  const atBias = (x) => {
+    const { pts } = jjCurve();
+    for (let k = 0; k < pts.length - 1; k++) {
+      const [x0, y0] = pts[k], [x1, y1] = pts[k + 1];
+      if (x >= x0 && x <= x1) return { v: x1 === x0 ? y0 : y0 + ((x - x0) / (x1 - x0)) * (y1 - y0), lock: k % 2 === 0 ? k / 2 - 4 : null };
+    }
+    return { v: NaN, lock: null };
+  };
+  const jjPlot = EO.plot($('#jj-fig'), () => {
+    const { V1, pts } = jjCurve();
     const lines = [];
     for (let n = -3; n <= 3; n++) if (n) lines.push({ y: n * V1, cls: 's-mut dash', label: n === 1 ? 'n = 1: ' + V1.toFixed(2) + ' µV' : n === 2 ? 'n = 2' : '', right: false });
+    const b = atBias(jj.i);
     return {
       x: { min: -8.6, max: 8.6, label: 'Bias current (arbitrary units)', fmt: (v) => v.toFixed(0) },
       y: { min: -3.6 * V1, max: 3.6 * V1, fmt: (v) => v.toFixed(0) },
-      series: [{ pts, cls: 's-red', label: 'Voltage', w: 2.5 }],
+      series: [{ pts, cls: 's-red', label: 'Voltage', w: 3 }],
       hlines: lines,
+      points: isFinite(b.v) ? [{ x: jj.i, y: b.v, cls: b.lock !== null ? 'f-ink' : 'f-mut', r: 8 }] : [],
       labels: [{ x: -8.4, y: 3.3 * V1, text: 'Voltage (µV)' }],
       tipX: (x) => 'I = ' + x.toFixed(2), tipY: (y) => y.toFixed(2) + ' µV', ml: 52
     };
   });
-  const updJJ = () => {
+  const updJJ = (fromBias) => {
     const V1 = jj.f * 1e9 / EO.KJ;
     $('#jj-v1').textContent = (V1 * 1e6).toFixed(3) + ' µV';
     $('#jj-n').textContent = grp(Math.ceil(jj.v / V1));
+    const b = atBias(jj.i);
+    $('#jj-at').textContent = b.lock !== null ? 'locked, n = ' + b.lock : 'between steps';
+    if (fromBias && b.lock !== null && b.lock !== jj.step) EO.hit('CLICK!', '#jj-fig', 'tick', { c: 'ink', size: 22, dy: -60 });
+    if (b.lock !== null) jj.step = b.lock;
     jjPlot.draw();
   };
   EO.range('jj-f', (v) => v.toFixed(1) + ' GHz', (v) => { jj.f = v; updJJ(); })();
   EO.range('jj-a', (v) => v.toFixed(2), (v) => { jj.a = v; updJJ(); })();
+  EO.range('jj-i', (v) => v.toFixed(2), (v) => { jj.i = v; updJJ(true); })();
   EO.range('jj-v', (v) => v.toFixed(1) + ' V', (v) => { jj.v = v; updJJ(); })();
 
   // ---------- quantum Hall ----------
@@ -148,6 +168,7 @@
     pc.solved = true;
     const rEst = pc.m.reduce((a, b) => a + b, 0) / N;
     $('#pc-ref').textContent = sg(-rEst, 2) + '″ (true ' + sg(pc.r, 2) + '″)';
+    EO.hit('360° CLOSED!', '#pc-solve', 'snap', { c: 'green', size: 28 });
     render();
     EO.done('closure');
   });

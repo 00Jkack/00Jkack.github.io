@@ -31,45 +31,60 @@
   const ladder = $('#ladder');
   const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
   ladder.appendChild(svg);
+  let firstDraw = true;
+  const starPath = (cx, cy, rx, ry, n) => {
+    let d = '';
+    for (let i = 0; i < n * 2; i++) {
+      const a = (Math.PI * i) / n - Math.PI / 2, k = i % 2 ? 0.7 : 1;
+      d += (i ? 'L' : 'M') + (cx + Math.cos(a) * rx * k).toFixed(1) + ',' + (cy + Math.sin(a) * ry * k).toFixed(1);
+    }
+    return d + 'Z';
+  };
+  const halo = 'paint-order:stroke;stroke:var(--pan);stroke-width:5px;stroke-linejoin:round';
   const drawLadder = () => {
     const W = ladder.clientWidth, H = ladder.clientHeight;
     if (!W) return;
-    const l0 = -17, l1 = -2, ml = 24, mr = 32;
+    const l0 = -17, l1 = -2, ml = 26, mr = 36;
     const X = (u) => ml + ((Math.log10(u) - l0) / (l1 - l0)) * (W - ml - mr);
-    const rows = { inch: H * 0.27, mile: H * 0.63 };
-    const axY = H - 40;
+    const rows = { inch: H * 0.31, mile: H * 0.67 };
+    const axY = H - 42;
     let s = '';
     for (let e = l0; e <= l1; e++) {
       const x = X(10 ** e).toFixed(1);
-      s += '<line x1="' + x + '" x2="' + x + '" y1="14" y2="' + axY + '" style="stroke:var(--rule)"/>';
-      s += '<text x="' + x + '" y="' + (axY + 20) + '" text-anchor="middle" style="font:13px var(--sans);fill:var(--mut)">10<tspan dy="-7" font-size="10">' + String(e).replace('-', '−') + '</tspan></text>';
+      s += '<line x1="' + x + '" x2="' + x + '" y1="10" y2="' + axY + '" style="stroke:var(--rule);stroke-dasharray:2 4"/>';
+      s += '<text x="' + x + '" y="' + (axY + 21) + '" text-anchor="middle" style="font:700 13px var(--body);fill:var(--mut)">10<tspan dy="-7" font-size="10">' + String(e).replace('-', '−') + '</tspan></text>';
     }
-    s += '<line x1="' + ml + '" x2="' + (W - mr) + '" y1="' + axY + '" y2="' + axY + '" style="stroke:var(--ink)"/>';
-    s += '<text x="' + ml + '" y="' + (H - 2) + '" style="font:13px var(--sans);fill:var(--mut)">← Better</text>';
-    s += '<text x="' + (ml + W - mr) / 2 + '" y="' + (H - 2) + '" text-anchor="middle" style="font:13px var(--sans);fill:var(--mut)">Relative standard uncertainty after each link</text>';
-    s += '<text x="' + (W - mr) + '" y="' + (H - 2) + '" text-anchor="end" style="font:13px var(--sans);fill:var(--mut)">Worse →</text>';
+    s += '<line x1="' + ml + '" x2="' + (W - mr) + '" y1="' + axY + '" y2="' + axY + '" style="stroke:var(--ink);stroke-width:3"/>';
+    s += '<text x="' + ml + '" y="' + (H - 3) + '" style="font:700 13px var(--body);fill:var(--mut)">← Better</text>';
+    s += '<text x="' + (ml + W - mr) / 2 + '" y="' + (H - 3) + '" text-anchor="middle" style="font:700 13px var(--body);fill:var(--mut)">Relative standard uncertainty after each link</text>';
+    s += '<text x="' + (W - mr) + '" y="' + (H - 3) + '" text-anchor="end" style="font:700 13px var(--body);fill:var(--mut)">Worse →</text>';
     Object.entries(chains).forEach(([key, ch]) => {
       const y = rows[key];
       const col = 'var(--' + ch.cls + ')';
       const xs = ch.st.map((p) => X(p.u));
-      s += '<line x1="' + X(10 ** l0) + '" x2="' + xs[0] + '" y1="' + y + '" y2="' + y + '" style="stroke:' + col + ';stroke-width:2;stroke-dasharray:2 5;opacity:.7"/>';
-      s += '<text x="' + (X(10 ** l0) + 2) + '" y="' + (y - 42) + '" style="font:600 15px var(--sans);fill:' + col + '">' + ch.name + '<tspan dx="10" style="font-weight:400;fill:var(--mut);font-size:13px">from SI: c and Δν</tspan><tspan style="font-weight:400;fill:var(--mut)" font-size="10" dy="3">Cs</tspan><tspan style="font-weight:400;fill:var(--mut);font-size:13px" dy="-3">, both exact</tspan></text>';
-      s += '<line x1="' + xs[0] + '" x2="' + xs[xs.length - 1] + '" y1="' + y + '" y2="' + y + '" style="stroke:' + col + ';stroke-width:4;stroke-linecap:round"/>';
-      // gap bracket
-      const dec = Math.log10(ch.st[ch.st.length - 1].u / ch.st[0].u);
-      const by = y + 30;
-      s += '<path d="M' + xs[0] + ',' + (by - 6) + 'V' + by + 'H' + xs[xs.length - 1] + 'V' + (by - 6) + '" style="fill:none;stroke:var(--mut);stroke-width:1"/>';
-      s += '<text x="' + ((xs[0] + xs[xs.length - 1]) / 2) + '" y="' + (by + 17) + '" text-anchor="middle" style="font:13px var(--sans);fill:var(--ink);paint-order:stroke;stroke:var(--bg);stroke-width:4px">' + Math.round(dec) + ' decades between the standard and the answer</text>';
+      const last = ch.st.length - 1;
+      const len = (xs[last] - xs[0]).toFixed(0);
+      const anim = firstDraw ? ' class="beam"' : '';
+      s += '<line x1="' + X(10 ** l0) + '" x2="' + xs[0] + '" y1="' + y + '" y2="' + y + '" style="stroke:' + col + ';stroke-width:3;stroke-dasharray:1 8;stroke-linecap:round"/>';
+      s += '<text x="' + (X(10 ** l0) + 2) + '" y="' + (y - 44) + '" style="font:28px var(--display);letter-spacing:.04em;fill:' + col + ';' + halo + '">' + ch.name + '<tspan dx="12" style="font:700 13px var(--body);fill:var(--mut)">from SI: c and Δν</tspan><tspan style="font:700 10px var(--body);fill:var(--mut)" dy="3">Cs</tspan><tspan style="font:700 13px var(--body);fill:var(--mut)" dy="-3">, both exact</tspan></text>';
+      s += '<line' + anim + ' x1="' + xs[0] + '" x2="' + xs[last] + '" y1="' + y + '" y2="' + y + '" style="stroke:var(--shadow);stroke-width:13;stroke-linecap:round;--len:' + len + 'px;stroke-dasharray:' + len + 'px"/>';
+      s += '<line' + anim + ' x1="' + xs[0] + '" x2="' + xs[last] + '" y1="' + y + '" y2="' + y + '" style="stroke:' + col + ';stroke-width:7;stroke-linecap:round;--len:' + len + 'px;stroke-dasharray:' + len + 'px"/>';
+      const dec = Math.log10(ch.st[last].u / ch.st[0].u);
+      const by = y + 32;
+      s += '<path d="M' + xs[0] + ',' + (by - 7) + 'V' + by + 'H' + xs[last] + 'V' + (by - 7) + '" style="fill:none;stroke:var(--ink);stroke-width:2"/>';
+      s += '<text x="' + ((xs[0] + xs[last]) / 2) + '" y="' + (by + 18) + '" text-anchor="middle" style="font:700 14px var(--body);fill:var(--ink);' + halo + '">' + Math.round(dec) + ' decades between the standard and the answer</text>';
+      s += '<text x="' + xs[0] + '" y="' + (y - 22) + '" text-anchor="middle" style="font:700 13px var(--body);fill:var(--ink);' + halo + '">the standard</text>';
+      const bx = xs[last] - 70, bY = y - 43;
+      s += '<path d="' + starPath(bx, bY, 62, 25, 11) + '" style="fill:var(--yellow);stroke:#111014;stroke-width:3;stroke-linejoin:round"/>';
+      s += '<text x="' + bx + '" y="' + (bY + 6) + '" text-anchor="middle" style="font:19px var(--display);letter-spacing:.05em;fill:#e8112d">Dominant!</text>';
       ch.st.forEach((p, i) => {
         const on = sel.c === key && sel.i === i;
-        s += '<g class="stn' + (on ? ' sel' : '') + '" data-c="' + key + '" data-i="' + i + '" tabindex="0" role="button" aria-label="' + esc(p.n) + '"><circle cx="' + xs[i].toFixed(1) + '" cy="' + y + '" r="12" style="fill:' + col + '"/><text x="' + xs[i].toFixed(1) + '" y="' + (y + 4) + '" text-anchor="middle">' + (i + 1) + '</text></g>';
+        s += '<g class="stn' + (on ? ' sel' : '') + '" data-c="' + key + '" data-i="' + i + '" tabindex="0" role="button" aria-label="' + esc(p.n) + '"><circle cx="' + xs[i].toFixed(1) + '" cy="' + y + '" r="14" style="fill:' + col + '"/><text x="' + xs[i].toFixed(1) + '" y="' + (y + 6) + '" text-anchor="middle">' + (i + 1) + '</text></g>';
       });
-      const last = ch.st.length - 1;
-      s += '<text x="' + xs[last] + '" y="' + (y - 20) + '" text-anchor="end" style="font:500 13px var(--sans);fill:var(--ink);paint-order:stroke;stroke:var(--bg);stroke-width:4px">' + (key === 'inch' ? 'micrometer' : 'trigger timing') + '</text>';
-      s += '<text x="' + xs[0] + '" y="' + (y - 20) + '" text-anchor="middle" style="font:500 13px var(--sans);fill:var(--ink);paint-order:stroke;stroke:var(--bg);stroke-width:4px">' + (key === 'inch' ? 'iodine laser' : 'fountain') + '</text>';
     });
     svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
     svg.innerHTML = s;
+    firstDraw = false;
   };
   const renderStations = () => {
     ['inch', 'mile'].forEach((key) => {
@@ -80,10 +95,16 @@
     const p = chains[sel.c].st[sel.i];
     $('#st-detail').innerHTML = '<h4>' + chains[sel.c].name + ', link ' + (sel.i + 1) + ': ' + p.n + '</h4><div class="mono" style="font-size:14px;margin-bottom:6px">≈ ' + sci(p.u, 1) + ' combined</div>' + p.d;
   };
-  const pick = (c, i) => { sel = { c, i: +i }; renderStations(); drawLadder(); };
-  ladder.addEventListener('click', (e) => { const g = e.target.closest('.stn'); if (g) pick(g.dataset.c, g.dataset.i); });
-  ladder.addEventListener('keydown', (e) => { const g = e.target.closest('.stn'); if (g && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); pick(g.dataset.c, g.dataset.i); } });
-  $('.stations').addEventListener('click', (e) => { const b = e.target.closest('button[data-c]'); if (b) pick(b.dataset.c, b.dataset.i); });
+  const pick = (c, i, at) => {
+    const words = ['BLIP!', 'ZIP!', 'BOOP!', 'PING!'];
+    if (at) EO.hit(+i === chains[c].st.length - 1 ? 'GOTCHA!' : words[+i % words.length], at, 'tick', { size: 24, c: c === 'inch' ? 'red' : 'blue' });
+    sel = { c, i: +i };
+    renderStations();
+    drawLadder();
+  };
+  ladder.addEventListener('click', (e) => { const g = e.target.closest('.stn'); if (g) pick(g.dataset.c, g.dataset.i, g.querySelector('circle')); });
+  ladder.addEventListener('keydown', (e) => { const g = e.target.closest('.stn'); if (g && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); pick(g.dataset.c, g.dataset.i, g.querySelector('circle')); } });
+  $('.stations').addEventListener('click', (e) => { const b = e.target.closest('button[data-c]'); if (b) pick(b.dataset.c, b.dataset.i, b.querySelector('.n')); });
   const roLadder = new ResizeObserver(drawLadder);
   roLadder.observe(ladder);
   renderStations();
@@ -166,23 +187,28 @@
     fb.hidden = true;
     $('#sorter-next').hidden = true;
     $$('#bins .btn').forEach((b) => (b.disabled = false));
+    const card = $('#sorter-card');
     if (k >= order.length) {
-      $('#sorter-card').innerHTML = '<div class="nm">Done: ' + right + ' of ' + order.length + '</div><p>' + (right >= 14 ? 'Strong. You can tell physics from artifacts, and you caught the traps.' : 'Read the explanations in the lists on the right, then try again.') + '</p>';
+      card.dataset.drag = 'off';
+      card.innerHTML = '<div class="nm">Done: ' + right + ' of ' + order.length + '</div><p>' + (right >= 14 ? 'Strong. You can tell physics from artifacts, and you caught the traps.' : 'Read the explanations in the lists on the right, then try again.') + '</p>';
       $$('#bins .btn').forEach((b) => (b.disabled = true));
       if (right >= 14) EO.done('sorter');
     } else {
       const it = items[order[k]];
-      $('#sorter-card').innerHTML = '<div class="small mut">Standard ' + (k + 1) + ' of ' + order.length + '</div><div class="nm">' + it.n + '</div><div class="small mut">Where does it belong?</div>';
+      card.dataset.drag = 'on';
+      card.innerHTML = '<div class="small mut">Standard ' + (k + 1) + ' of ' + order.length + '</div><div class="nm">' + it.n + '</div><div class="grab">Drag this card onto a bin, or tap a bin.</div>';
     }
     $('#sorter-score').textContent = k ? right + ' right of ' + k : '';
   };
-  $('#bins').addEventListener('click', (e) => {
-    const b = e.target.closest('.btn');
+  const answer = (b, at) => {
     if (!b || answered || k >= order.length) return;
     answered = true;
+    $('#sorter-card').dataset.drag = 'off';
     const it = items[order[k]];
     const ok = b.dataset.bin === it.b;
     if (ok) right++;
+    if (ok) EO.hit(['BAM!', 'YES!', 'NAILED IT!'][k % 3], at || b, 'ding', { c: 'green' });
+    else EO.hit('BONK!', at || b, 'bonk', { c: 'red' });
     const fb = $('#sorter-fb');
     fb.hidden = false;
     fb.className = 'fb ' + (ok ? 'ok' : 'no');
@@ -197,25 +223,14 @@
     $('#sorter-score').textContent = right + ' right of ' + k;
     $('#sorter-next').hidden = false;
     $('#sorter-next').textContent = k >= order.length ? 'See result' : 'Next standard';
-    $('#sorter-next').focus();
-  });
+    $('#sorter-next').focus({ preventScroll: true });
+  };
+  $('#bins').addEventListener('click', (e) => answer(e.target.closest('.btn'), e));
+  EO.drag($('#sorter-card'), { targets: () => $$('#bins .btn'), onDrop: (bin) => answer(bin, bin) });
   $('#sorter-next').addEventListener('click', () => { answered = false; showCard(); });
   $('#sorter-reset').addEventListener('click', () => { shuffle(); k = 0; right = 0; answered = false; $$('#sorted ul').forEach((u) => (u.innerHTML = '')); showCard(); });
   shuffle();
   showCard();
 
-  // ---------------- nav highlight and progress ----------------
-  const links = $$('#navlinks a');
-  const secs = links.map((a) => document.getElementById(a.getAttribute('href').slice(1))).filter(Boolean);
-  const ioNav = new IntersectionObserver((ents) => {
-    ents.forEach((en) => {
-      if (en.isIntersecting) {
-        links.forEach((a) => a.classList.toggle('on', a.getAttribute('href') === '#' + en.target.id));
-        const on = links.find((a) => a.classList.contains('on'));
-        if (on && on.scrollIntoView) { const box = on.parentElement; box.scrollTo({ left: on.offsetLeft - box.clientWidth / 2 + on.clientWidth / 2, behavior: 'smooth' }); }
-      }
-    });
-  }, { rootMargin: '-45% 0px -50% 0px' });
-  secs.forEach((s) => ioNav.observe(s));
   EO.renderProgress();
 }

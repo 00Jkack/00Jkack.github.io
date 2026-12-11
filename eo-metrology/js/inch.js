@@ -72,38 +72,41 @@
 
   // ---------- steps 1-2: heterodyne ----------
   const hetCv = $('#het-cv');
-  let het = 2.4;
+  let het = 2.4, hetT = 0;
+  // visible beat: envelope cycles across the canvas (log-compressed), also used as the audible wobble rate in Hz
+  const kOf = (v) => (Math.abs(v) < 0.05 ? 0 : Math.sign(v) * Math.min(8, 0.6 + 2.2 * Math.log10(1 + Math.abs(v))));
   const drawHet = () => {
     const { ctx, W, H } = EO.canvas(hetCv);
     ctx.fillStyle = '#05070a';
     ctx.fillRect(0, 0, W, H);
     const f1 = 52;
-    const k = Math.abs(het) < 0.05 ? 0 : Math.sign(het) * Math.min(8, 0.6 + 2.2 * Math.log10(1 + Math.abs(het)));
+    const k = kOf(het);
     const f2 = f1 + k;
+    const F1 = 1.5, F2 = F1 + Math.abs(k) * 0.5; // temporal rates: the envelope drifts at the beat
     const mid = H / 2 + 10, A = H * 0.16;
-    ctx.lineWidth = 1;
-    ctx.strokeStyle = 'rgba(255,70,60,.9)';
+    ctx.lineWidth = 1.25;
+    ctx.strokeStyle = 'rgba(255,70,60,.95)';
     ctx.beginPath();
     for (let x = 0; x <= W; x++) {
       const u = x / W;
-      const y = mid - (A * (Math.sin(2 * Math.PI * f1 * u) + Math.sin(2 * Math.PI * f2 * u)));
+      const y = mid - (A * (Math.sin(2 * Math.PI * (f1 * u - F1 * hetT)) + Math.sin(2 * Math.PI * (f2 * u - F2 * hetT))));
       x ? ctx.lineTo(x, y) : ctx.moveTo(x, y);
     }
     ctx.stroke();
-    ctx.strokeStyle = 'rgba(255,255,255,.85)';
-    ctx.setLineDash([4, 4]);
-    ctx.lineWidth = 1.5;
+    ctx.strokeStyle = 'rgba(255,230,120,.95)';
+    ctx.setLineDash([5, 4]);
+    ctx.lineWidth = 2;
     [1, -1].forEach((sgn) => {
       ctx.beginPath();
       for (let x = 0; x <= W; x += 2) {
-        const y = mid - sgn * 2 * A * Math.abs(Math.cos(Math.PI * k * (x / W)));
+        const y = mid - sgn * 2 * A * Math.abs(Math.cos(Math.PI * ((f2 - f1) * (x / W) - (F2 - F1) * hetT)));
         x ? ctx.lineTo(x, y) : ctx.moveTo(x, y);
       }
       ctx.stroke();
     });
     ctx.setLineDash([]);
     ctx.fillStyle = 'rgba(255,255,255,.8)';
-    ctx.font = '13px "IBM Plex Sans", sans-serif';
+    ctx.font = 'bold 13px "Comic Neue", "Comic Sans MS", sans-serif';
     ctx.fillText('Photodiode signal: iodine + lab laser', 10, 18);
     ctx.textAlign = 'right';
     ctx.fillText(k === 0 ? 'No beat: same frequency' : 'Envelope = beat at ' + Math.abs(het).toFixed(Math.abs(het) < 10 ? 3 : 1) + ' MHz', W - 10, 18);
@@ -116,12 +119,64 @@
     $('#het-rel').textContent = sci(rel, 2);
     $('#het-lam').textContent = ((EO.C / (EO.I2.f + v * 1e6)) * 1e9).toFixed(8) + ' nm';
     $('#het-err').textContent = fx(Math.abs(rel * L), 2) + ' nm';
+    if (hearing) hearing.o2.frequency.setTargetAtTime(440 + Math.abs(kOf(v)), hearing.c.currentTime, 0.05);
     drawHet();
+  });
+  // hear the beat: two tones whose wobble rate follows the offset
+  let hearing = null;
+  const lbtn = $('#het-listen');
+  const stopHear = () => {
+    if (!hearing) return;
+    const { o1, o2, g, c } = hearing;
+    g.gain.setTargetAtTime(0, c.currentTime, 0.04);
+    setTimeout(() => { try { o1.stop(); o2.stop(); } catch (e) { /* already stopped */ } }, 300);
+    hearing = null;
+    lbtn.setAttribute('aria-pressed', 'false');
+    lbtn.textContent = 'Listen to the beat';
+  };
+  lbtn.addEventListener('click', (e) => {
+    if (hearing) { stopHear(); return; }
+    const c = EO.audioCtx();
+    if (!c) return;
+    const g = c.createGain();
+    g.gain.value = 0;
+    g.connect(c.destination);
+    g.gain.setTargetAtTime(0.08, c.currentTime, 0.06);
+    const o1 = c.createOscillator(), o2 = c.createOscillator();
+    o1.frequency.value = 440;
+    o2.frequency.value = 440 + Math.abs(kOf(het));
+    o1.connect(g);
+    o2.connect(g);
+    o1.start();
+    o2.start();
+    hearing = { o1, o2, g, c };
+    lbtn.setAttribute('aria-pressed', 'true');
+    lbtn.textContent = 'Stop listening';
+    EO.sfx('WUB-WUB!', e, { c: 'blue' });
   });
   EO.seg($('#het-pre'), (v) => { updHet.el.value = v; updHet(); });
   updHet();
   const roHet = new ResizeObserver(drawHet);
   roHet.observe(hetCv);
+  // animate the beat while it is on screen; stop sound when it scrolls away
+  let hetRun = false, hetLast = 0, wubAt = 0;
+  const hetLoop = (now) => {
+    if (!hetRun) return;
+    hetT += Math.min(0.05, (now - hetLast) / 1000);
+    hetLast = now;
+    drawHet();
+    const b = Math.abs(kOf(het));
+    if (hearing && b > 0.3 && hetT - wubAt > Math.max(1.6, 2 / b)) {
+      wubAt = hetT;
+      const r = hetCv.getBoundingClientRect();
+      EO.sfx('WUB', { x: r.left + r.width * (0.2 + Math.random() * 0.6), y: r.top + r.height * 0.55 }, { size: 22, c: 'blue' });
+    }
+    requestAnimationFrame(hetLoop);
+  };
+  EO.visible(hetCv, (v) => {
+    if (v && !hetRun && !EO.reduced()) { hetRun = true; hetLast = performance.now(); requestAnimationFrame(hetLoop); }
+    if (!v) { hetRun = false; stopHear(); }
+  });
 
   // ---------- step 3: air ----------
   const air = { t: 20, p: 1013.25, rh: 50 };
@@ -232,7 +287,7 @@
     }
     ctx.restore();
     ctx.setLineDash([]);
-    ctx.font = '13px "IBM Plex Sans", sans-serif';
+    ctx.font = 'bold 13px "Comic Neue", "Comic Sans MS", sans-serif';
     ctx.fillStyle = 'rgba(0,0,0,.6)';
     ctx.fillRect(6, 6, 74, 22);
     ctx.fillRect(W - 112, 6, 106, 22);
@@ -275,6 +330,7 @@
     const ok = Math.abs(err) < 40;
     $('#fr-msg').innerHTML = 'Best fit: L = 25.4 mm ' + sg(cands[best].dev, 1) + ' nm (' + sg(cands[best].dev / 25.4, 2) + ' µin). True: ' + sg(fr.delta, 1) + ' nm. ' +
       (ok ? '<span class="pass">✓ Right fringe order. Residual ' + fx(Math.abs(err), 1) + ' nm comes from your fraction readings.</span>' : '<span class="fail">✗ Wrong fringe order: off by about ' + Math.round(err / (r / 2)) + ' half-waves. Re-read the fractions; a few hundredths matter.</span>');
+    EO.hit(ok ? 'BINGO!' : 'BONK!', '#fr-solve', ok ? 'ding' : 'bonk', { c: ok ? 'green' : 'red' });
     if (ok) EO.done('fringe');
   });
   const roFr = new ResizeObserver(drawFr);
@@ -286,25 +342,75 @@
   const thHost = $('#th-fig');
   const thSvg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
   thHost.appendChild(thSvg);
+  let thHold = false, thLoop = false, thCancel = false, thHot = false, thLast = 0;
   const drawTh = () => {
     const W = thHost.clientWidth, H = thHost.clientHeight;
     if (!W) return;
-    const dL = th.a * 1e-6 * (th.t - 20) * L;
-    const base = W * 0.62, x0 = W * 0.08, X = 500;
+    const dT = th.t - 20;
+    const dL = th.a * 1e-6 * dT * L;
+    const base = W * 0.6, x0 = W * 0.08, X = 500;
     const grow = (dL / L) * base * X;
-    const y = 36, h = 56;
-    let s = '<rect x="' + x0 + '" y="' + y + '" width="' + Math.max(4, base + grow).toFixed(1) + '" height="' + h + '" rx="3" style="fill:color-mix(in oklab,var(--red) ' + (dL > 0 ? 28 : 12) + '%,var(--pan2));stroke:var(--ink)"/>';
-    s += '<rect x="' + x0 + '" y="' + y + '" width="' + base + '" height="' + h + '" rx="3" style="fill:none;stroke:var(--ink);stroke-dasharray:5 4"/>';
-    s += '<text x="' + (x0 + 8) + '" y="' + (y + 33) + '" class="lab">' + th.t.toFixed(2) + ' °C</text>';
-    s += '<text x="' + (x0 + base) + '" y="' + (y - 8) + '" text-anchor="middle">20 °C length</text>';
-    s += '<text x="' + x0 + '" y="' + (H - 10) + '">Change drawn 500 times larger than life</text>';
+    const y = 50, h = 58;
+    const warm = EO.clamp(Math.abs(dT) * 9, 6, 72).toFixed(0);
+    let s = '';
+    if (dT > 0.4) {
+      for (let i = 0; i < Math.min(5, Math.ceil(dT)); i++) {
+        const x = x0 + base * (0.14 + i * 0.18);
+        s += '<path d="M' + x.toFixed(1) + ',' + (y - 6) + ' q7,-9 0,-18 q-7,-9 0,-18" fill="none" stroke="var(--red)" stroke-width="3" stroke-linecap="round" opacity="' + Math.min(1, dT / 3).toFixed(2) + '"/>';
+      }
+    }
+    s += '<rect x="' + x0 + '" y="' + y + '" width="' + Math.max(4, base + grow).toFixed(1) + '" height="' + h + '" rx="3" style="fill:color-mix(in oklab,' + (dT >= 0 ? 'var(--red)' : 'var(--blue)') + ' ' + warm + '%,var(--pan2));stroke:var(--ink);stroke-width:3"/>';
+    s += '<rect x="' + x0 + '" y="' + y + '" width="' + base + '" height="' + h + '" rx="3" style="fill:none;stroke:var(--ink);stroke-width:2;stroke-dasharray:6 4"/>';
+    if (thHold) {
+      for (let i = 0; i < 4; i++) {
+        const fx0 = x0 + base * 0.3 + i * 17;
+        s += '<rect x="' + fx0.toFixed(1) + '" y="' + (y - 16) + '" width="15" height="40" rx="7.5" style="fill:#f2c49b;stroke:#111014;stroke-width:2.5"/>';
+      }
+      s += '<path d="M' + (x0 + base * 0.3 - 4).toFixed(1) + ',' + (y - 10) + ' q-20,-14 -34,-6" fill="none" stroke="#111014" stroke-width="2.5"/>';
+    }
+    s += '<text x="' + (x0 + 10) + '" y="' + (y + 35) + '" class="lab">' + th.t.toFixed(2) + ' °C</text>';
+    s += '<text x="' + (x0 + base) + '" y="' + (y + h + 20) + '" text-anchor="middle">20 °C length</text>';
+    s += '<text x="' + x0 + '" y="' + (H - 8) + '">Change drawn 500 times larger than life</text>';
     thSvg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
     thSvg.innerHTML = s;
     $('#th-dl').textContent = sg(dL, 1) + ' nm';
     $('#th-uin').textContent = sg(dL / 25.4, 2) + ' µin';
-    $('#th-ppm').textContent = sg(th.a * (th.t - 20), 2) + ' ppm';
+    $('#th-ppm').textContent = sg(th.a * dT, 2) + ' ppm';
   };
-  EO.range('th-t', (v) => v.toFixed(2) + ' °C', (v) => { th.t = v; drawTh(); })();
+  const thSlider = $('#th-t');
+  const setTh = (t) => { th.t = t; thSlider.value = t.toFixed(2); thSlider.closest('.ctl').querySelector('output').textContent = t.toFixed(2) + ' °C'; drawTh(); };
+  const thMsg = (h) => { $('#th-msg').innerHTML = h; };
+  // hold the block: it warms toward hand temperature; let go and it soaks back toward 20 °C (time sped up)
+  const thStep = (now) => {
+    if (thCancel && !thHold) { thLoop = false; thCancel = false; return; }
+    const dt = Math.min(0.1, (now - thLast) / 1000 || 0.016);
+    thLast = now;
+    const target = thHold ? 32 : 20, tau = thHold ? 9 : 18;
+    const t = th.t + (target - th.t) * (1 - Math.exp(-dt / tau));
+    setTh(t);
+    const uin = (th.a * (t - 20)).toFixed(1);
+    if (thHold) {
+      thMsg('<b>Holding:</b> the block is at ' + t.toFixed(2) + ' °C, ' + sg(t - 20, 2) + ' °C warm, so it has grown ' + uin + ' µin.');
+      if (!thHot && t > 21) { thHot = true; EO.hit('TOO HOT!', thHost, 'sizzle', { c: 'red' }); }
+    } else thMsg('<b>Soaking back:</b> ' + t.toFixed(2) + ' °C, still ' + uin + ' µin long. Real blocks take tens of minutes; this is sped up.');
+    if (thHold || Math.abs(t - 20) > 0.01) requestAnimationFrame(thStep);
+    else { thLoop = false; setTh(20); thMsg('<b>Back at 20 °C.</b> Handle blocks with gloves or tongs, and let them soak before you measure.'); }
+  };
+  const holdOn = (at) => {
+    if (thHold) return;
+    thHold = true;
+    thCancel = false;
+    thHot = th.t > 21;
+    thHost.classList.add('on');
+    EO.hit('GRAB!', at || thHost, 'pop', { c: 'red', size: 28 });
+    if (!thLoop) { thLoop = true; thLast = performance.now(); requestAnimationFrame(thStep); }
+  };
+  const holdOff = () => { if (!thHold) return; thHold = false; thHost.classList.remove('on'); drawTh(); };
+  thHost.addEventListener('pointerdown', (e) => { e.preventDefault(); try { thHost.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ } holdOn(e); });
+  ['pointerup', 'pointercancel', 'lostpointercapture'].forEach((ev) => thHost.addEventListener(ev, holdOff));
+  thHost.addEventListener('keydown', (e) => { if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) { e.preventDefault(); holdOn(); } });
+  thHost.addEventListener('keyup', (e) => { if (e.key === ' ' || e.key === 'Enter') holdOff(); });
+  EO.range('th-t', (v) => v.toFixed(2) + ' °C', (v) => { th.t = v; if (thLoop) thCancel = true; drawTh(); })();
   $('#th-mat').addEventListener('change', (e) => { th.a = +e.target.value; drawTh(); });
   const roTh = new ResizeObserver(drawTh);
   roTh.observe(thHost);

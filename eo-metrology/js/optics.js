@@ -59,7 +59,7 @@
     hist.forEach((p, i) => { const x = X(p[0]), y = Y(p[1]); i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); });
     ctx.stroke();
     ctx.fillStyle = 'rgba(255,255,255,.8)';
-    ctx.font = '12px "IBM Plex Sans", sans-serif';
+    ctx.font = 'bold 12px "Comic Neue", "Comic Sans MS", sans-serif';
     ctx.fillText(hi.toFixed(hi - lo < 1 ? 3 : 1) + ' mK', 4, 18);
     ctx.fillText(lo.toFixed(hi - lo < 1 ? 3 : 1) + ' mK', 4, H - 22);
     ctx.fillText('last 30 s', 46, H - 6);
@@ -88,6 +88,7 @@
       esr.stable = -1e9; // record once per hold
       if (esr.open) { esr.po = esr.Pe; $('#esr-po').textContent = esr.Pe.toFixed(4) + ' mW'; }
       else { esr.pc = esr.Pe; $('#esr-pc').textContent = esr.Pe.toFixed(4) + ' mW'; }
+      EO.hit('DING! LOCKED!', '#esr-cv', 'ding', { c: 'green', size: 28 });
       if (esr.pc !== null && esr.po !== null) {
         const meas = (esr.pc - esr.po) / ALPHA;
         const err = ((meas - esr.Po) / esr.Po) * 100;
@@ -186,6 +187,107 @@
       tipX: (x) => x.toFixed(x < 1 ? 3 : 2) + ' µm', tipY: (y) => sci(y, 3), ml: 52
     };
   });
+  // ---- what the cavity looks like: eye (Planck → CIE XYZ → sRGB) or thermal camera (false colour) ----
+  const gpk = (l, mu, s1, s2) => { const t = (l - mu) / (l < mu ? s1 : s2); return Math.exp(-0.5 * t * t); };
+  // analytic fits to the CIE 1931 colour matching functions (Wyman, Sloan and Shirley, 2013)
+  const cmf = (l) => [
+    1.056 * gpk(l, 599.8, 37.9, 31.0) + 0.362 * gpk(l, 442.0, 16.0, 26.7) - 0.065 * gpk(l, 501.1, 20.4, 26.2),
+    0.821 * gpk(l, 568.8, 46.9, 40.5) + 0.286 * gpk(l, 530.9, 16.3, 31.1),
+    1.217 * gpk(l, 437.0, 11.8, 36.0) + 0.681 * gpk(l, 459.0, 26.0, 13.8)
+  ];
+  const xyzOf = (T) => {
+    let X = 0, Y = 0, Z = 0;
+    for (let l = 380; l <= 780; l += 5) { const p = EO.planck(l / 1000, T), c = cmf(l); X += p * c[0]; Y += p * c[1]; Z += p * c[2]; }
+    return [X, Y, Z];
+  };
+  const YLO = Math.log10(xyzOf(700)[1]), YHI = Math.log10(xyzOf(1400)[1]);
+  const gam = (v) => (v <= 0.0031308 ? 12.92 * v : 1.055 * v ** (1 / 2.4) - 0.055);
+  const glowOf = (T) => {
+    const [X, Y, Z] = xyzOf(T);
+    const r = Math.max(0, 3.2406 * X - 1.5372 * Y - 0.4986 * Z), g = Math.max(0, -0.9689 * X + 1.8758 * Y + 0.0415 * Z), b = Math.max(0, 0.0557 * X - 0.204 * Y + 1.057 * Z);
+    const m = Math.max(r, g, b) || 1;
+    const lev = EO.clamp((Math.log10(Y) - YLO) / (YHI - YLO), 0, 1) ** 1.35;
+    return { c: [r, g, b].map((v) => Math.round(255 * gam(v / m))), lev };
+  };
+  const IRON = [[0, [0, 0, 16]], [0.2, [44, 11, 90]], [0.4, [138, 26, 107]], [0.6, [212, 61, 47]], [0.8, [247, 160, 28]], [1, [255, 247, 194]]];
+  const iron = (t) => {
+    t = EO.clamp(t, 0, 1);
+    for (let i = 1; i < IRON.length; i++) if (t <= IRON[i][0]) { const [t0, c0] = IRON[i - 1], [t1, c1] = IRON[i], f = (t - t0) / (t1 - t0); return c0.map((c, j) => Math.round(c + (c1[j] - c) * f)); }
+    return IRON[IRON.length - 1][1];
+  };
+  const LW0 = Math.log10(band(8, 12, 250)), LW1 = Math.log10(band(8, 12, 1400));
+  const irT = (T) => (Math.log10(band(8, 12, T)) - LW0) / (LW1 - LW0);
+  const bbCv = $('#bb-cv');
+  let bbView = 'eye', glowing = false, plReady = false;
+  const drawBB = () => {
+    const { ctx, W, H } = EO.canvas(bbCv);
+    const T = pl.T, cx = W * 0.42, cy = H * 0.5, R = Math.min(W * 0.16, H * 0.3);
+    const rgb = (c, a) => 'rgba(' + c[0] + ',' + c[1] + ',' + c[2] + ',' + (a ?? 1) + ')';
+    let label;
+    if (bbView === 'eye') {
+      const gl = glowOf(T);
+      ctx.fillStyle = '#07080b';
+      ctx.fillRect(0, 0, W, H);
+      if (gl.lev > 0.004) {
+        const halo = ctx.createRadialGradient(cx, cy, R * 0.3, cx, cy, R * 3.2);
+        halo.addColorStop(0, rgb(gl.c, Math.min(0.85, gl.lev)));
+        halo.addColorStop(1, rgb(gl.c, 0));
+        ctx.fillStyle = halo;
+        ctx.fillRect(0, 0, W, H);
+      }
+      ctx.fillStyle = '#1b1d23';
+      ctx.strokeStyle = '#000';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      if (ctx.roundRect) ctx.roundRect(cx - R * 2, cy - R * 1.45, R * 4, R * 2.9, 14); else ctx.rect(cx - R * 2, cy - R * 1.45, R * 4, R * 2.9);
+      ctx.fill();
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(cx, cy, R, 0, 6.283);
+      ctx.fillStyle = gl.lev > 0.004 ? rgb(gl.c.map((v) => Math.round(v * (0.15 + 0.85 * gl.lev)))) : '#020203';
+      ctx.fill();
+      ctx.stroke();
+      label = gl.lev < 0.01 ? 'Too cold to glow: your eye sees black' : T < 1000 ? 'A dull red glow' : T < 1250 ? 'Cherry red going orange' : 'Bright orange-yellow';
+    } else {
+      const cw = iron(irT(293)), cc = iron(irT(T));
+      ctx.fillStyle = rgb(cw);
+      ctx.fillRect(0, 0, W, H);
+      ctx.fillStyle = rgb(iron(irT(293) + 0.05));
+      ctx.fillRect(cx - R * 2, cy - R * 1.45, R * 4, R * 2.9);
+      ctx.beginPath();
+      ctx.arc(cx, cy, R, 0, 6.283);
+      ctx.fillStyle = rgb(cc);
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(255,255,255,.85)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(cx - 12, cy); ctx.lineTo(cx + 12, cy); ctx.moveTo(cx, cy - 12); ctx.lineTo(cx, cy + 12);
+      ctx.stroke();
+      const bx = W - 30, by0 = 16, by1 = H - 28;
+      for (let y = by0; y <= by1; y++) { ctx.fillStyle = rgb(iron(1 - (y - by0) / (by1 - by0))); ctx.fillRect(bx, y, 14, 1); }
+      ctx.strokeStyle = '#000';
+      ctx.strokeRect(bx, by0, 14, by1 - by0);
+      ctx.fillStyle = '#fff';
+      ctx.font = 'bold 11px "Comic Neue", sans-serif';
+      ctx.textAlign = 'right';
+      ctx.fillText('1400 K', bx - 4, by0 + 9);
+      ctx.fillText('250 K', bx - 4, by1);
+      ctx.textAlign = 'left';
+      label = 'Thermal camera, 8–12 µm: it sees ' + T.toFixed(0) + ' K long before your eye does';
+    }
+    ctx.font = 'bold 14px "Comic Neue", sans-serif';
+    ctx.fillStyle = 'rgba(0,0,0,.6)';
+    const tw = ctx.measureText(label).width;
+    ctx.fillRect(8, H - 30, Math.min(W - 16, tw + 16), 22);
+    ctx.fillStyle = '#fff';
+    ctx.fillText(label, 16, H - 14, W - 32);
+    const gNow = glowOf(T).lev > 0.05;
+    if (plReady && gNow && !glowing) EO.hit('IT GLOWS!', bbCv, 'whoosh', { c: 'red' });
+    glowing = gNow;
+  };
+  EO.seg($('#bb-view'), (v) => { bbView = v; drawBB(); });
+  const roBB = new ResizeObserver(() => drawBB());
+  roBB.observe(bbCv);
   const updPl = () => {
     const pk = 2897.771955 / pl.T;
     $('#pl-peak').textContent = pk.toFixed(3) + ' µm';
@@ -198,11 +300,13 @@
     const dl = band(8, 12, pl.T + pl.dT) - lw;
     $('#pl-dtmsg').innerHTML = 'A ΔT source step of <b>' + pl.dT.toFixed(2) + ' K</b> above a ' + pl.T.toFixed(1) + ' K background changes LWIR band radiance by <b>' + ((dl / lw) * 100).toFixed(3) + ' %</b> (' + sci(dl, 2) + ' W/m²sr) and MWIR by <b>' + (((band(3, 5, pl.T + pl.dT) - mw) / mw) * 100).toFixed(3) + ' %</b>. Typical uncooled LWIR imagers resolve roughly 50 mK.';
     plPlot.draw();
+    drawBB();
   };
   const rPl = EO.range('pl-t', (v) => v.toFixed(1) + ' K', (v) => { pl.T = v; updPl(); });
   rPl();
   EO.range('pl-dt', (v) => v.toFixed(2) + ' K', (v) => { pl.dT = v; updPl(); })();
   EO.seg($('#pl-fp'), (v) => { rPl.el.value = v; rPl(); });
+  plReady = true;
 
   // =============== photometry ===============
   const VT = [0.000039, 0.00012, 0.000396, 0.00121, 0.004, 0.0116, 0.023, 0.038, 0.06, 0.091, 0.139, 0.208, 0.323, 0.503, 0.71, 0.862, 0.954, 0.99495, 0.995, 0.952, 0.87, 0.757, 0.631, 0.503, 0.381, 0.265, 0.175, 0.107, 0.061, 0.032, 0.017, 0.00821, 0.0041, 0.00209, 0.00105, 0.00052, 0.000249, 0.00012, 0.00006, 0.00003, 0.000015];
@@ -244,6 +348,50 @@
       tipX: (x) => x.toFixed(0) + ' nm', tipY: (y) => y.toFixed(3), ml: 44
     };
   });
+  // ---- a cockpit at night, by eye or through the goggles ----
+  const ckHost = $('#ck');
+  let ckView = 'eye', ckLast = null;
+  const starsXY = (() => { const r = EO.rng(77); return Array.from({ length: 42 }, () => [r() * 320, r() * 86, 0.5 + r() * 1.3]); })();
+  const SRC_RGB = { g: [70, 255, 120], r: [255, 60, 45], a: [255, 178, 102], i: [0, 0, 0] };
+  const mix = (c, k) => 'rgb(' + c.map((v) => Math.round(v * k)).join(',') + ')';
+  const drawCk = (row) => {
+    ckLast = row;
+    const nv = ckView === 'nvg';
+    const eyeLev = EO.clamp(row.eye / 683, 0, 1);
+    const bloom = nv ? EO.clamp((row.gog - 0.04) * 1.7, 0, 1) : 0;
+    const outK = 1 - 0.78 * bloom;
+    const G = (k) => mix([150, 255, 150], k);
+    let s = '<svg viewBox="0 0 320 200" preserveAspectRatio="xMidYMid slice"><defs><radialGradient id="ckb"><stop offset="0" stop-color="' + (nv ? '#e9ffe9' : mix(SRC_RGB[ph.src], 1)) + '"/><stop offset="1" stop-color="' + (nv ? '#e9ffe9' : mix(SRC_RGB[ph.src], 1)) + '" stop-opacity="0"/></radialGradient>' +
+      '<mask id="ckm"><rect width="320" height="200" fill="#000"/><circle cx="112" cy="100" r="98" fill="#fff"/><circle cx="208" cy="100" r="98" fill="#fff"/></mask></defs>';
+    s += '<g' + (nv ? ' mask="url(#ckm)"' : '') + '>';
+    s += '<rect width="320" height="112" fill="' + (nv ? G(0.24 * outK) : '#04050a') + '"/>';
+    starsXY.forEach(([x, y, r]) => { s += '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="' + r.toFixed(1) + '" fill="' + (nv ? G(outK) : '#ffffff') + '" opacity="' + (nv ? 0.95 : 0.45) + '"/>'; });
+    s += '<polygon points="0,98 36,82 72,90 112,72 150,88 196,74 240,92 280,80 320,90 320,114 0,114" fill="' + (nv ? G(0.5 * outK) : '#0b0c12') + '"/>';
+    s += '<polyline points="0,98 36,82 72,90 112,72 150,88 196,74 240,92 280,80 320,90" fill="none" stroke="' + (nv ? G(0.8 * outK) : '#15161d') + '" stroke-width="2"/>';
+    s += '<path d="M0,0 L44,112 M320,0 L276,112 M0,6 Q160,-14 320,6" stroke="#000" stroke-width="12" fill="none"/>';
+    s += '<rect y="108" width="320" height="92" fill="' + (nv ? G(0.08) : '#101117') + '" stroke="#000" stroke-width="3"/>';
+    [[70, 154], [160, 150], [250, 154]].forEach(([x, y]) => {
+      const lit = nv ? G(EO.clamp(0.12 + row.gog * 1.6, 0, 1)) : row.k === 'i' ? '#16171d' : mix(SRC_RGB[ph.src], 0.2 + 0.8 * eyeLev);
+      s += '<circle cx="' + x + '" cy="' + y + '" r="27" fill="#07080b" stroke="#000" stroke-width="3"/><circle cx="' + x + '" cy="' + y + '" r="22" fill="none" stroke="' + lit + '" stroke-width="3"/>';
+      s += '<line x1="' + x + '" y1="' + y + '" x2="' + (x + 14) + '" y2="' + (y - 10) + '" stroke="' + lit + '" stroke-width="3" stroke-linecap="round"/>';
+    });
+    if (!nv && row.k !== 'i') s += '<circle cx="160" cy="152" r="130" fill="url(#ckb)" opacity="' + (0.35 * eyeLev).toFixed(2) + '"/>';
+    if (nv && bloom > 0) s += '<circle cx="160" cy="150" r="' + (90 + bloom * 160).toFixed(0) + '" fill="url(#ckb)" opacity="' + Math.min(0.97, bloom).toFixed(2) + '"/>';
+    s += '</g>';
+    if (nv && bloom > 0.55) s += '<text x="160" y="104" text-anchor="middle" style="font:44px Bangers,Impact,sans-serif;letter-spacing:2px;fill:#e8112d;stroke:#111014;stroke-width:2.5px;paint-order:stroke">WHITEOUT!</text>';
+    s += '</svg>';
+    ckHost.innerHTML = s;
+    $('#ck-msg').textContent = nv
+      ? 'Goggles: ' + (row.gog * 100).toFixed(1) + ' % of this light lands in their band. ' + (bloom > 0.55 ? 'They bloom and the view outside washes out.' : bloom > 0.12 ? 'Some glare in the tubes.' : 'Dark in the goggles: NVIS friendly.')
+      : 'Eye: about ' + row.eye.toFixed(0) + ' lumens per watt from this light. ' + (row.k === 'i' ? 'You cannot see it at all.' : 'The world outside is nearly black.');
+    return bloom;
+  };
+  EO.seg($('#ck-view'), (v, b) => {
+    ckView = v;
+    if (!ckLast) return;
+    const bloom = drawCk(ckLast);
+    if (v === 'nvg') EO.hit(bloom > 0.55 ? 'WHITEOUT!' : 'CLEAR!', b, bloom > 0.55 ? 'womp' : 'whoosh', { c: bloom > 0.55 ? 'red' : 'green' });
+  });
   const updPh = () => {
     normG();
     const vv = V(ph.lam);
@@ -257,11 +405,12 @@
       '<div class="hb" style="' + (r.k === ph.src ? 'font-weight:600' : '') + '"><span>' + r.n + ', eye</span><span class="tr"><i style="width:' + Math.max(0.8, (r.eye / 683) * 100) + '%;background:var(--ink)"></i></span><span class="vv">' + r.eye.toFixed(0) + ' lm/W</span></div>' +
       '<div class="hb" style="margin-bottom:6px;' + (r.k === ph.src ? 'font-weight:600' : '') + '"><span>' + r.n.split(',')[0] + ', goggle</span><span class="tr"><i style="width:' + Math.max(0.8, r.gog * 100) + '%;background:var(--red)"></i></span><span class="vv">' + (r.gog * 100).toFixed(1) + ' %</span></div>').join('') +
       '<p class="note" style="margin-top:4px">Eye: lumens per watt of source power between 380 and 1000 nm. Goggle: share of that power weighted by the illustrative goggle response. The incandescent lamp puts most of its power beyond 1000 nm, which this comparison leaves out.</p>';
+    drawCk(rows.find((r) => r.k === ph.src));
     phPlot.draw();
   };
   EO.range('ph-lam', (v) => v.toFixed(0) + ' nm', (v) => { ph.lam = v; updPh(); })();
   EO.seg($('#ph-class'), (v) => { ph.cut = +v; updPh(); });
   EO.seg($('#ph-s'), (v) => { ph.src = v; updPh(); });
 
-  EO.onTheme(() => { drawEsr(); qdPlot.draw(); plPlot.draw(); phPlot.draw(); });
+  EO.onTheme(() => { drawEsr(); qdPlot.draw(); plPlot.draw(); phPlot.draw(); drawBB(); });
 }

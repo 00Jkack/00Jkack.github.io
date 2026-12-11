@@ -49,7 +49,7 @@
     ctx.strokeStyle = rule;
     ctx.strokeRect(ml, mt, W - ml - mr, H - mt - mb);
     ctx.fillStyle = mut;
-    ctx.font = '12px "IBM Plex Sans", sans-serif';
+    ctx.font = 'bold 12px "Comic Neue", "Comic Sans MS", sans-serif';
     ctx.textAlign = 'center';
     [-1, 0, 1].forEach((v) => ctx.fillText(v === 0 ? '0' : (v > 0 ? '+' : '−') + 'L', X(v), H - mb + 16));
     ctx.fillText('True error of the unit, in tolerance limits L', (ml + W - mr) / 2, H - 4);
@@ -59,7 +59,7 @@
     ctx.fillText('Measured error', 0, 0);
     ctx.restore();
     ctx.textAlign = 'left';
-    ctx.font = '13px "IBM Plex Sans", sans-serif';
+    ctx.font = 'bold 13px "Comic Neue", "Comic Sans MS", sans-serif';
     const tag = (t, x, y, c) => { const w = ctx.measureText(t).width + 10; ctx.fillStyle = bg; ctx.fillRect(x - 5, y - 13, w, 18); ctx.fillStyle = c; ctx.fillText(t, x, y); };
     tag('False accepts: ' + fa, X(1) + 6, Y(0) - 2, red);
     tag('False rejects: ' + fr, ml + 6, mt + 16, och);
@@ -80,11 +80,14 @@
       tipX: (x) => 'TUR ' + x.toFixed(2) + ':1', tipY: (y) => y.toFixed(2) + ' %', ml: 48
     };
   });
+  let prevOk = null;
   const upd = () => {
     const res = risk(rk.tur, rk.eopr, rk.gb);
     $('#pfa-a').textContent = (res.pfa * 100).toFixed(2) + ' %';
     $('#pfa-r').textContent = (res.pfr * 100).toFixed(2) + ' %';
     const ok = res.pfa <= 0.02;
+    if (prevOk !== null && ok !== prevOk) EO.hit(ok ? 'PHEW!' : 'UH-OH!', '#pfa-ok', ok ? 'ding' : 'womp', { c: ok ? 'green' : 'red', size: 30 });
+    prevOk = ok;
     $('#pfa-ok').innerHTML = '<span class="' + (ok ? 'pass' : 'fail') + '">' + (ok ? '✓ Pass' : '✗ Fail') + '</span>';
     drawCv(res);
     curve.draw();

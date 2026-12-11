@@ -23,7 +23,7 @@
     ctx.lineWidth = 1;
     for (let i = 0; i <= 10; i++) { const x = x0 + ((x1 - x0) * i) / 10; ctx.beginPath(); ctx.moveTo(x, gy); ctx.lineTo(x, gy + (i % 5 ? 5 : 10)); ctx.stroke(); }
     ctx.fillStyle = 'rgba(255,255,255,.75)';
-    ctx.font = '12px "IBM Plex Sans", sans-serif';
+    ctx.font = 'bold 12px "Comic Neue", "Comic Sans MS", sans-serif';
     ctx.fillText('0', x0 - 3, gy + 24);
     ctx.textAlign = 'right';
     ctx.fillText('1609.344 m', x1 + 30, gy + 24);
@@ -61,7 +61,7 @@
       ctx.fillRect(px - 7, py - 1.5, 14, 3);
     }
     ctx.fillStyle = 'rgba(255,255,255,.85)';
-    ctx.font = '13px "IBM Plex Sans", sans-serif';
+    ctx.font = 'bold 13px "Comic Neue", "Comic Sans MS", sans-serif';
     ctx.fillText(shot.air ? 'Air, n_g = ' + ngStd.toFixed(6) + ' at 1064 nm' : 'Vacuum', 12, 20);
     ctx.textAlign = 'right';
     ctx.fillText('Slowed about 300,000 times', W - 10, 20);
@@ -75,23 +75,60 @@
       $('#shot-r').textContent = naive.toFixed(3) + ' m' + (shot.air ? ' (' + sg(naive - M, 3) + ' m)' : '');
     }
   };
-  const tick = (now) => {
-    if (!shot.run) return;
-    const T = (2 * M * (shot.air ? ngStd : 1)) / C;
-    shot.t = (now - shot.t0) / 1000 / SLOW;
-    if (shot.t >= T) { shot.t = T; shot.run = false; }
+  // hand-timing challenge: press Stop when the pulse is back
+  const stopBtn = $('#shot-stop');
+  const GRACE = 2.2 / SLOW; // 2.2 s of wall time to be late
+  const rtt = () => (2 * M * (shot.air ? ngStd : 1)) / C;
+  const finish = () => {
+    shot.run = false;
+    stopBtn.disabled = true;
+    const T = rtt();
+    shot.t = T;
     drawShot();
     showShot();
-    if (shot.run) requestAnimationFrame(tick);
+    if (shot.user == null) { $('#shot-msg').textContent = 'The pulse came back and you never pressed Stop. Fire again and try to catch it.'; return; }
+    const hand = (C * shot.user) / (2 * (shot.air ? ngStd : 1));
+    const err = hand - M;
+    const wall = (shot.user - T) * SLOW;
+    $('#shot-hand').textContent = hand.toFixed(1) + ' m';
+    $('#shot-herr').textContent = sg(err, 1) + ' m';
+    $('#shot-msg').innerHTML = 'You were <b>' + Math.abs(wall * 1000).toFixed(0) + ' ms ' + (wall < 0 ? 'early' : 'late') + '</b> in slow motion, which is <b>' + Math.abs(err).toFixed(1) + ' m</b> at a mile. A time-interval counter resolves about 50 ps: under a centimetre.';
+    EO.hit(Math.abs(err) < 15 ? 'WHOA!' : Math.abs(err) < 60 ? 'CLOSE!' : 'WAY OFF!', stopBtn, Math.abs(err) < 15 ? 'ding' : 'bonk', { c: Math.abs(err) < 15 ? 'green' : 'red', dy: -40 });
+  };
+  const tick = (now) => {
+    if (!shot.run) return;
+    const T = rtt();
+    shot.t = (now - shot.t0) / 1000 / SLOW;
+    if (shot.t >= T && !shot.pinged) {
+      shot.pinged = true;
+      const r = cv.getBoundingClientRect();
+      EO.hit('PING!', { x: r.left + 70, y: r.top + r.height * 0.4 }, 'ping', { c: 'blue' });
+    }
+    if (shot.t >= T && (shot.user != null || shot.t >= T + GRACE)) { finish(); return; }
+    drawShot();
+    showShot();
+    requestAnimationFrame(tick);
   };
   $('#shot-fire').addEventListener('click', () => {
     $('#shot-r').textContent = '–';
-    if (EO.reduced()) { shot.t = (2 * M * (shot.air ? ngStd : 1)) / C; drawShot(); showShot(); return; }
+    $('#shot-hand').textContent = '–';
+    $('#shot-herr').textContent = '–';
+    shot.user = null;
+    shot.pinged = false;
+    if (EO.reduced()) { shot.t = rtt(); drawShot(); showShot(); $('#shot-msg').textContent = 'Reduced motion is on, so the pulse jumps straight to the end and the stopwatch game is off.'; return; }
+    $('#shot-msg').textContent = 'Pulse away. Press Stop when it is back at the rangefinder.';
+    stopBtn.disabled = false;
     shot.run = true;
     shot.t0 = performance.now();
     requestAnimationFrame(tick);
   });
-  EO.seg($('#shot-air'), (v) => { shot.air = v === '1'; shot.run = false; shot.t = 0; $('#shot-t').textContent = '0.0000 µs'; $('#shot-r').textContent = '–'; drawShot(); });
+  stopBtn.addEventListener('click', () => {
+    if (!shot.run || shot.user != null) return;
+    shot.user = (performance.now() - shot.t0) / 1000 / SLOW;
+    stopBtn.disabled = true;
+    if (shot.user >= rtt()) finish();
+  });
+  EO.seg($('#shot-air'), (v) => { shot.air = v === '1'; shot.run = false; shot.t = 0; stopBtn.disabled = true; $('#shot-t').textContent = '0.0000 µs'; $('#shot-r').textContent = '–'; drawShot(); });
   const roShot = new ResizeObserver(drawShot);
   roShot.observe(cv);
 
@@ -167,7 +204,12 @@
   };
   EO.range('sim-r', (v) => v.toFixed(0) + ' m', (v) => { sim.r = v; drawSim(); })();
   EO.range('sim-off', (v) => v.toFixed(1) + ' ns', (v) => { sim.off = v; drawSim(); })();
-  $('#sim-forget').addEventListener('click', (e) => { sim.forget = !sim.forget; e.currentTarget.setAttribute('aria-pressed', sim.forget); drawSim(); });
+  $('#sim-forget').addEventListener('click', (e) => {
+    sim.forget = !sim.forget;
+    e.currentTarget.setAttribute('aria-pressed', sim.forget);
+    drawSim();
+    EO.hit(sim.forget ? 'OOPS! +' + ((C * sim.off * 1e-9) / (2 * ngStd)).toFixed(1) + ' m' : 'PHEW!', e, sim.forget ? 'womp' : 'ding', { c: sim.forget ? 'red' : 'green', size: 28 });
+  });
   const roSim = new ResizeObserver(drawSim);
   roSim.observe(simHost);
 
@@ -218,7 +260,11 @@
   };
   EO.range('walk-db', (v) => '+' + v.toFixed(1) + ' dB', (v) => { wk.db = v; updWalk(); })();
   EO.range('walk-th', (v) => v.toFixed(2) + ' V', (v) => { wk.th = v; updWalk(); })();
-  EO.seg($('#walk-mode'), (v) => { wk.mode = v; updWalk(); });
+  EO.seg($('#walk-mode'), (v, b) => {
+    wk.mode = v;
+    updWalk();
+    EO.hit(v === 'cfd' ? 'SNAP! NO WALK!' : 'KRAK!', b, v === 'cfd' ? 'snap' : 'bonk', { c: v === 'cfd' ? 'green' : 'blue', size: 28 });
+  });
 
   // ---------- step 5: mile budget ----------
   let simMode = 'dig';

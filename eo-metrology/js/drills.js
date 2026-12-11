@@ -50,6 +50,9 @@
       const ok = btn && +btn.dataset.v === q.a;
       if (btn && !ok) btn.classList.add('wrong');
       if (ok) round.score++;
+      if (ok) EO.hit(['BAM!', 'POW!', 'ZING!'][round.i % 3], btn, 'ding', { c: 'green' });
+      else if (btn) EO.hit('BONK!', btn, 'bonk', { c: 'red' });
+      else EO.hit('TOO SLOW!', '#rx', 'womp', { c: 'red' });
       $('#rx-fb').innerHTML = (ok ? '<span class="pass">✓ Right.</span> ' : btn ? '<span class="fail">✗ Not that one.</span> ' : '<span class="fail">Time.</span> ') + q.x;
       const last = round.i === 9;
       $('#rx-nav').innerHTML = '<button class="btn pri" id="rx-next">' + (last ? 'See score' : 'Next question') + '</button>';
@@ -96,12 +99,15 @@
     const i = +b.dataset.i;
     if (i === got.length) {
       got.push(i);
-      if (got.length === c.links.length) {
+      const full = got.length === c.links.length;
+      EO.hit(full ? 'CHAIN COMPLETE!' : 'SNAP!', e, full ? 'ding' : 'snap', { c: 'green', size: full ? 32 : 26 });
+      if (full) {
         const d = trDone(); d[ci] = 1; EO.set('trace', d);
         if (Object.keys(d).length >= chains.length) EO.done('trace');
       }
       trRender();
     } else {
+      EO.hit('NOPE!', e, 'bonk', { c: 'red', size: 26 });
       b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake');
       $('#tr-msg').innerHTML = i === -1 ? '<span class="fail">That one belongs to a different chain.</span>' : '<span class="fail">Not yet: that link comes further down.</span>';
     }
@@ -161,6 +167,7 @@
       if (!b || b.disabled) return;
       const ok = b.dataset.o === q[1];
       if (ok) quiz.s++;
+      EO.hit(ok ? 'CORRECT!' : 'WRONG WORD!', b, ok ? 'ding' : 'bonk', { c: ok ? 'green' : 'red', size: 28 });
       $$('.opts .btn', vq).forEach((x) => { x.disabled = true; if (x.dataset.o === q[1]) x.classList.add('right'); });
       if (!ok) b.classList.add('wrong');
       const def = terms.find((t) => t[0] === q[1]);

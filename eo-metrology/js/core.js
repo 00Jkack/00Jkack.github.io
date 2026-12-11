@@ -72,11 +72,7 @@
     const ids = [...new Set(EO.$$('[data-goal]').map((el) => el.dataset.goal))];
     EO.$$('[data-goal]').forEach((el) => el.classList.toggle('got', !!d[el.dataset.goal]));
     const n = ids.filter((id) => d[id]).length;
-    const p = EO.$('#prog');
-    if (p) {
-      p.querySelector('span').textContent = n + ' of ' + ids.length + ' labs done';
-      p.querySelector('b').style.width = (100 * n) / Math.max(1, ids.length) + '%';
-    }
+    (EO.progressHooks || []).forEach((f) => { try { f(n, ids.length, d); } catch (e) { console.error(e); } });
   };
 
   // ---------- math ----------
