@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="en" data-lab="dclf">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DC/LF Metrology Lab</title>
+<meta name="description" content="An interactive comic lab on DC and low-frequency electrical metrology: volts, amps, ohms, thermal EMFs, AC-DC transfer, loading, noise and resonance, explained from the ground floor up to graduate level.">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bangers&family=Comic+Neue:wght@400;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="../kit/ladder.css">
+<link rel="stylesheet" href="dclf.css">
+</head>
+<body>
+<a class="skip" href="#case">Skip to the labs</a>
+<nav id="nav"></nav>
+
+<!-- ============ COVER ============ -->
+<header class="band cover storm" id="top">
+<div class="w">
+  <div class="masthead"><span class="issue">Issue #2</span><span class="price">DC and low frequency · 10 V to 10 nV</span></div>
+  <div class="hero">
+    <div>
+      <h1>Volts, amps and ohms!</h1>
+      <div class="subtitle">Lightning in a bottle, measured to the microvolt</div>
+      <p class="lead">Every meter in a calibration lab ends at two quantum effects and a lot of careful wiring. Start on the ground floor with water in pipes and climb to Josephson arrays, cryogenic current comparators and Johnson noise. Pick your floor below; you can ride the elevator any time from the top bar.</p>
+      <div class="row"><a class="btn big pri" href="#case">Crack the case</a><a class="btn big" href="#ohmlaw">Start with Ohm's law</a></div>
+    </div>
+    <div class="tesla-wrap"><canvas id="tesla-cv" aria-label="A Tesla coil throwing arcs. Click it for a bigger bolt."></canvas><span class="tesla-hint">Click the coil</span></div>
+  </div>
+  <h3 class="pick-h">Choose your floor</h3>
+  <div class="floor-pick">
+    <button data-setlv="1" class="lvb1"><span class="lv-f">G</span><b>Ground floor</b><small>Mechanical, civil, chemical or curious. Water pipes and plain words.</small></button>
+    <button data-setlv="2" class="lvb2"><span class="lv-f">B</span><b>Bench</b><small>Calibration technicians: how it is done and what bites you.</small></button>
+    <button data-setlv="3" class="lvb3"><span class="lv-f">E</span><b>Engineer</b><small>An EE degree: equations, models and uncertainty math.</small></button>
+    <button data-setlv="4" class="lvb4"><span class="lv-f">D</span><b>Deep end</b><small>Graduate level: quantum standards and open questions.</small></button>
+  </div>
+</div>
+</header>
+
+<!-- ============ THE CASE ============ -->
+<section class="band volt" id="case">
+<div class="w">
+  <div class="case-head">
+    <div><div class="kicker">Chapter zero</div><h2>The case of the lying meter</h2></div>
+    <span class="goal" data-goal="case">Crack both cases</span>
+  </div>
+  <p class="lead">Two readings that look wrong, two culprits hiding in plain sight. Tap the characters, read their alibis, then name the culprit.</p>
+  <h3>Case 1: the ohm that read 1.1</h3>
+  <div class="strip" id="strip-ohm"></div>
+  <h3>Case 2: the microvolt that would not sit still</h3>
+  <div class="strip" id="strip-emf"></div>
+</div>
+</section>
+
+<!-- ============ OHM'S LAW ============ -->
+<section class="band" id="ohmlaw">
+<div class="w">
+  <div class="kicker">Chapter 1 · Start here</div>
+  <h2>Volts push, amps flow, ohms resist</h2>
+  <div class="two">
+    <div>
+      <p class="lead">Three quantities run all of electricity. Turn the knobs on the right and watch the current flow, the resistor heat up and, if you push too hard, the fuse go.</p>
+      <span class="goal" data-goal="fuse">Blow the 2 A fuse, then replace it</span>
+      <div class="lv" data-lv="1" data-t="water in pipes">
+        <p>Think of water in a pipe. <b>Voltage</b> is the pressure pushing the water. <b>Current</b> is how much water flows each second. <b>Resistance</b> is how narrow the pipe is. Double the pressure and you double the flow; make the pipe twice as narrow and the flow halves. That is <b>Ohm's law</b>: current = voltage ÷ resistance.</p>
+        <p>A narrow pipe also gets warm from the rubbing. That heat is <b>power</b>, voltage × current, measured in watts. Flip the instrument to <b>Pipes</b> to see the same circuit as plumbing.</p>
+      </div>
+      <div class="lv" data-lv="2" data-t="current at the bench">
+        <p>At the bench you rarely measure current head-on. A meter's current ranges push the current through a small internal <b>shunt</b> resistor and read the voltage across it; that drop is the meter's <b>burden voltage</b>, and it slightly changes the circuit you are testing.</p>
+        <p>Current inputs are fused for a reason. An ammeter is nearly a short circuit, so never connect one across a voltage source. Check the fuse rating against the range before you start.</p>
+      </div>
+      <div class="lv" data-lv="3" data-t="the SI ampere and power">
+        <p>Since 2019 the SI fixes the elementary charge at <i>e</i> = 1.602 176 634 × 10⁻¹⁹ C exactly, so one ampere is a flow of 1/<i>e</i> ≈ 6.24 × 10¹⁸ elementary charges per second. In practice the ampere is realized as a voltage over a resistance, both from quantum standards: <i>I</i> = <i>V</i>/<i>R</i>.</p>
+        <div class="eq">P = V·I = I²R = V²/R</div>
+        <p>The fuse in the lab opens when I²R heating in its element melts it, which is why fuses are rated in amperes and why a short overload can be survived while a long one cannot.</p>
+      </div>
+      <div class="lv" data-lv="4" data-t="the quantum metrology triangle">
+        <p>Three quantum effects give three units: the Josephson effect gives volts from frequency (<i>K</i><sub>J</sub> = 2<i>e</i>/<i>h</i>), the quantum Hall effect gives ohms (<i>R</i><sub>K</sub> = <i>h</i>/<i>e</i>²), and single-electron pumps give amperes as <i>I</i> = <i>e f</i>, one electron per cycle. Measuring <i>V</i> = <i>R I</i> with all three closes the <b>quantum metrology triangle</b>, a consistency test of the constants themselves.</p>
+        <p>At 1 GHz a pump delivers only about 160 pA, which is why the triangle is closed at small currents with cryogenic current comparators doing the amplification.</p>
+      </div>
+    </div>
+    <div class="sticky"><div class="panel volt-ctl">
+      <h4>Ohm's law sparker</h4>
+      <div class="row"><span class="small mut">See it as:</span><div class="seg" id="ol-view"><button data-v="w" aria-pressed="true">Wires</button><button data-v="p">Pipes</button></div></div>
+      <div class="fig short" id="ol-fig" style="height:230px"></div>
+      <div class="ctl"><label for="ol-v">Voltage</label><input type="range" id="ol-v" min="0" max="24" step="0.1" value="6"><output></output></div>
+      <div class="ctl"><label for="ol-r">Resistance</label><input type="range" id="ol-r" min="-0.3" max="3" step="0.01" value="1"><output></output></div>
+      <div class="reads">
+        <div class="read hlb"><div class="k">Current</div><div class="v" id="ol-i"></div></div>
+        <div class="read"><div class="k">Power in the resistor</div><div class="v" id="ol-p"></div></div>
+        <div class="read"><div class="k">Fuse, 2 A</div><div class="v" id="ol-fz"></div></div>
+      </div>
+      <div class="row"><button class="btn" id="ol-reset" disabled>Replace the fuse</button></div>
+    </div></div>
+  </div>
+</div>
+</section>
+
+<!-- ============ THE VOLT ============ -->
+<section class="band storm2" id="volt">
+<div class="w">
+  <div class="kicker">Chapter 2 · DC</div>
+  <h2>The volt: from Josephson to a box on the bench</h2>
+  <div class="two">
+    <div>
+      <p class="lead">The top of the chain is a quantum chip; the workhorse is a solid-state reference that drifts a little every month. Your job is to predict that drift and decide how long to trust the box.</p>
+      <span class="goal" data-goal="zener">Find the longest interval that keeps U under 0.30 ppm</span>
+      <div class="lv" data-lv="1" data-t="a very steady battery">
+        <p>A <b>voltage reference</b> is like an extremely steady battery: its output barely changes. Barely is not never, so labs compare it with a better standard every few months and keep the history, like weighing yourself every week to see the trend before it surprises you.</p>
+      </div>
+      <div class="lv" data-lv="2" data-t="Zener references in practice">
+        <p>Solid-state <b>Zener references</b> with 10 V and 1.018 V outputs carry the volt from the primary lab to the bench. They are calibrated against a Josephson system or a higher lab, and their history predicts their value between calibrations.</p>
+        <p>Ship them powered from their internal battery, since switching off can shift them. Let them settle after transport. Watch their sensitivity to temperature, pressure and humidity, and do not stretch the interval past what the history supports.</p>
+      </div>
+      <div class="lv" data-lv="3" data-t="regression and prediction">
+        <p>Fit the history with a straight line, <i>V</i>(<i>t</i>) = <i>a</i> + <i>b t</i>. The standard uncertainty of a prediction at time <i>t</i>₀ grows with distance from the data:</p>
+        <div class="eq">u(t₀) = s·√(1 + 1/n + (t₀ − t̄)² / Σ(tᵢ − t̄)²)</div>
+        <p>where <i>s</i> is the residual standard deviation and <i>n</i> the number of points. Combine it with the uncertainty of the calibrations themselves. The instrument shows the expanded uncertainty, <i>U</i> = 2<i>u</i>.</p>
+      </div>
+      <div class="lv" data-lv="4" data-t="Josephson arrays">
+        <p>Conventional Josephson standards use about 20,000 underdamped junctions on zero-crossing steps; <b>programmable</b> arrays use binary-segmented overdamped junctions biased on the n = 0 or ±1 step, so a computer can set any voltage instantly. Pulse-driven arrays (the Josephson arbitrary waveform synthesizer) synthesize AC with quantum-accurate amplitude.</p>
+        <p>Direct comparisons between Josephson systems agree at parts in 10¹⁰. The Zener in your lab is the bridge between that and an 8½-digit meter.</p>
+      </div>
+    </div>
+    <div class="sticky"><div class="panel volt-ctl">
+      <h4>Zener drift predictor</h4>
+      <div class="fig" id="zn-fig"></div>
+      <div class="legend"><span><i style="background:var(--yellow)"></i>Calibration history</span><span><i style="background:var(--blue)"></i>Fitted drift</span><span><i class="dash" style="color:var(--red)"></i>95 % prediction band</span></div>
+      <div class="ctl"><label for="zn-x">Use it until month</label><input type="range" id="zn-x" min="38" max="84" step="1" value="48"><output></output></div>
+      <div class="reads">
+        <div class="read"><div class="k">Predicted offset</div><div class="v" id="zn-pred"></div></div>
+        <div class="read hl"><div class="k">Expanded U, k = 2</div><div class="v" id="zn-u"></div></div>
+        <div class="read"><div class="k">Drift rate</div><div class="v" id="zn-b"></div></div>
+      </div>
+      <p class="small" id="zn-msg" aria-live="polite"></p>
+      <div class="row"><button class="btn" id="zn-new">Another reference</button></div>
+      <p class="note">Sample history: one reference, calibrated every 3 months against a Josephson system. Offsets in ppm from 10 V.</p>
+    </div></div>
+  </div>
+</div>
+</section>
+
+<!-- ============ THE OHM ============ -->
+<section class="band" id="ohm">
+<div class="w">
+  <div class="kicker">Chapter 3 · DC</div>
+  <h2>The ohm: four wires and a bridge</h2>
+  <div class="two">
+    <div>
+      <p class="lead">Measuring resistance means pushing a current and reading a voltage. Where you read that voltage decides whether you measured the resistor or your test leads.</p>
+      <span class="goal" data-goal="kelvin">Measure the 0.1 Ω resistor the right way</span>
+      <span class="goal" data-goal="bridge">Null the Wheatstone bridge</span>
+      <div class="lv" data-lv="1" data-t="two wires or four">
+        <p>An ohmmeter sends a small current through the part and reads the voltage across it. With <b>two wires</b>, the current also flows through the test leads, and the meter cannot tell the leads from the part. With <b>four wires</b>, two carry the current and two just listen, right at the part. The listening pair carries almost no current, so their resistance does not matter.</p>
+        <p>A <b>bridge</b> is a balance scale for resistors: you adjust a known resistor until a needle reads zero, and then the unknown equals the known.</p>
+      </div>
+      <div class="lv" data-lv="2" data-t="Kelvin clips and standard resistors">
+        <p>Use four-wire (Kelvin) connections for low values, shunts and anything you want to parts per million. Zeroing the leads in two-wire mode is only for rough work. Offset-compensated ohms, which switch the test current off and on, removes the thermal EMFs you will meet in Chapter 4.</p>
+        <p>Standard resistors sit in a temperature-controlled oil or air bath. Read the bath temperature and apply the certificate's temperature coefficients; let the resistor settle after it is moved, and keep the measuring current low enough not to warm it.</p>
+      </div>
+      <div class="lv" data-lv="3" data-t="bridge balance and temperature">
+        <p>Two-wire reads <i>R</i> + 2<i>R</i><sub>lead</sub>; four-wire reads <i>R</i>. A Wheatstone bridge balances when <i>R</i><sub>1</sub>/<i>R</i><sub>3</sub> = <i>R</i><sub>2</sub>/<i>R</i><sub>x</sub>, so</p>
+        <div class="eq">Rₓ = R₂·R₃ / R₁</div>
+        <p>A standard resistor's certificate gives <i>R</i>(<i>t</i>) = <i>R</i>₀[1 + α(<i>t</i> − <i>t</i>₀) + β(<i>t</i> − <i>t</i>₀)²] about its reference temperature <i>t</i>₀; α is typically a few ppm per °C or less for good standards.</p>
+      </div>
+      <div class="lv" data-lv="4" data-t="quantum Hall and the CCC">
+        <p>The ohm is realized with the quantum Hall effect: on the <i>i</i> = 2 plateau a device sits at <i>R</i><sub>K</sub>/2 ≈ 12 906.4 Ω. Graphene devices now hold their plateaus at higher temperatures and lower fields than the classic gallium arsenide ones.</p>
+        <p>A <b>cryogenic current comparator</b>, superconducting windings whose ampere-turn balance is read by a SQUID, scales that value to 1 Ω, 100 Ω or 10 kΩ with ratio errors of parts in 10⁹ or better.</p>
+      </div>
+    </div>
+    <div class="sticky">
+      <div class="panel volt-ctl">
+        <h4>Two wires or four?</h4>
+        <div class="fig short" id="kv-fig" style="height:190px"></div>
+        <div class="row"><div class="seg" id="kv-mode"><button data-v="2" aria-pressed="true">2-wire</button><button data-v="4">4-wire</button></div><div class="seg" id="kv-r"><button data-v="0.1" aria-pressed="true">0.1 Ω</button><button data-v="1">1 Ω</button><button data-v="100">100 Ω</button><button data-v="10000">10 kΩ</button></div></div>
+        <div class="ctl"><label for="kv-lead">Each lead</label><input type="range" id="kv-lead" min="0" max="100" step="1" value="50"><output></output></div>
+        <div class="reads"><div class="read hlb"><div class="k">Meter reads</div><div class="v" id="kv-read"></div></div><div class="read"><div class="k">Error</div><div class="v" id="kv-err"></div></div></div>
+      </div>
+      <div class="panel volt-ctl" style="margin-top:22px">
+        <h4>Null the bridge</h4>
+        <div class="fig short" id="br-fig" style="height:220px"></div>
+        <div class="decades" id="br-dec"></div>
+        <div class="reads"><div class="read"><div class="k">Your decade box R₃</div><div class="v" id="br-r3"></div></div><div class="read hlb"><div class="k">Detector</div><div class="v" id="br-null"></div></div></div>
+        <div class="row"><button class="btn" id="br-new">New mystery resistor</button></div>
+        <p class="note">R₁ = R₂, so at balance the unknown equals your decade box.</p>
+      </div>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- ============ THERMAL EMF ============ -->
+<section class="band storm2" id="emf">
+<div class="w">
+  <div class="kicker">Chapter 4 · DC</div>
+  <h2>Microvolt gremlins</h2>
+  <div class="two">
+    <div>
+      <p class="lead">Wherever two different metals meet at a warm spot, a gremlin adds microvolts. At the 10 V level nobody notices. When you measure a 1 mΩ shunt at 10 mA, the whole signal is 10 µV, and the gremlins can be as big as the answer.</p>
+      <span class="goal" data-goal="emf">Cancel a gremlin with current reversal</span>
+      <div class="lv" data-lv="1" data-t="metals that make voltage">
+        <p>Join two different metals and warm the joint, and it makes a tiny voltage, like a microscopic battery. That is exactly how a thermocouple thermometer works. In a precision measurement it is a gremlin: a voltage nobody asked for, which changes whenever a hand, a draft or a lamp warms the connection.</p>
+      </div>
+      <div class="lv" data-lv="2" data-t="bench habits that starve gremlins">
+        <p>Use copper-to-copper connections (low-thermal cables and binding posts), keep copper lugs clean and bright because oxidized copper is one of the worst offenders, keep hands off the connections, shield them from drafts, and give them time to settle after you touch them.</p>
+        <p>Then cancel what is left: reverse the current and average, or use a meter's offset-compensated or delta mode.</p>
+      </div>
+      <div class="lv" data-lv="3" data-t="Seebeck coefficients and reversal">
+        <p>The offset is about <i>E</i> ≈ <i>S</i><sub>AB</sub> Δ<i>T</i>, where <i>S</i><sub>AB</sub> is the relative Seebeck coefficient of the pair. With the current forward and reversed,</p>
+        <div class="eq">R = (V₊ − V₋) / 2I</div>
+        <p>cancels any constant EMF. If the EMF drifts between readings, reverse quickly and repeat; alternating many times with the three-point combination (V₁ − 2V₂ + V₃)/4 also removes a linear drift.</p>
+      </div>
+      <div class="lv" data-lv="4" data-t="where the EMF really comes from">
+        <p>The voltage is not made at the junction. It is generated along the temperature gradient inside each conductor; the junction only decides which materials sit in the gradient. Seebeck, Peltier and Thomson effects are tied together by the Kelvin relations, Π = <i>S T</i> and μ = <i>T</i> d<i>S</i>/d<i>T</i>.</p>
+        <p>Nanovoltmeters resolve a few nanovolts, where even two copper wires from different batches, sitting in a millikelvin gradient, are measurable.</p>
+      </div>
+    </div>
+    <div class="sticky"><div class="panel volt-ctl">
+      <h4>Shunt at 10 mA, signal 10 µV</h4>
+      <div class="row"><label class="small mut" for="em-pair">The junction</label><select id="em-pair">
+        <option value="0.2">Copper to copper, ≤ 0.2 µV/°C</option>
+        <option value="0.3">Copper to silver or gold, 0.3 µV/°C</option>
+        <option value="2" selected>Copper to tin-lead solder, 1–3 µV/°C</option>
+        <option value="40">Copper to Kovar, about 40 µV/°C</option>
+        <option value="1000">Copper to copper oxide, about 1000 µV/°C</option>
+      </select></div>
+      <div class="fig short hold" id="em-fig" style="height:180px" role="button" tabindex="0" aria-label="Press and hold to warm the junction with your hand"></div>
+      <p class="small" id="em-msg" aria-live="polite"><b>Hold the junction</b> to warm it. Then measure with the current forward and reversed.</p>
+      <div class="row"><button class="btn blueb" id="em-plus">Measure, current +</button><button class="btn redb" id="em-minus">Measure, current −</button></div>
+      <div class="reads">
+        <div class="read"><div class="k">V with +I</div><div class="v" id="em-vp">–</div></div>
+        <div class="read"><div class="k">V with −I</div><div class="v" id="em-vm">–</div></div>
+        <div class="read hlb"><div class="k">R from reversal</div><div class="v" id="em-r">–</div></div>
+      </div>
+      <p class="note">Coefficients are typical values from Keithley's Low Level Measurements Handbook. The shunt is exactly 1.000 mΩ.</p>
+    </div></div>
+  </div>
+</div>
+</section>
+
+<!-- ============ AC FROM DC ============ -->
+<section class="band" id="ac">
+<div class="w">
+  <div class="kicker">Chapter 5 · Low frequency</div>
+  <h2>AC from DC: the thermal transfer</h2>
+  <div class="two">
+    <div>
+      <p class="lead">AC voltage is traced to DC by heat: an AC signal that warms a tiny heater exactly as much as a DC voltage does has the same RMS value. Be the operator: match the warmth.</p>
+      <span class="goal" data-goal="acdc">Transfer the AC voltage to within 20 ppm</span>
+      <div class="lv" data-lv="1" data-t="what RMS means">
+        <p>AC keeps reversing, so "how big is it" means: what steady DC voltage would heat a resistor just as much? That is the <b>RMS</b> value. A thermal converter answers it literally: it heats a hair-thin wire and reads its warmth with a thermocouple, first on AC, then on DC.</p>
+      </div>
+      <div class="lv" data-lv="2" data-t="transfer standards at the bench">
+        <p>Thermal voltage converters and their multijunction cousins sit at the top of the AC-voltage chain; calibrator AC outputs and meter AC ranges trace to them. Use the converter's certified AC-DC difference at your voltage and frequency, apply DC in both polarities and average, and let the element settle between switches.</p>
+      </div>
+      <div class="lv" data-lv="3" data-t="AC-DC difference">
+        <p>The AC-DC difference is δ = (V<sub>ac</sub> − V<sub>dc</sub>)/V<sub>dc</sub>, where V<sub>dc</sub> is the average of the +DC and −DC voltages that give the same thermal output as the AC. So</p>
+        <div class="eq">V_ac = V_dc·(1 + δ)</div>
+        <p>The thermocouple output goes roughly as <i>E</i> ∝ <i>V</i><sup><i>n</i></sup> with <i>n</i> between about 1.6 and 2, so a fractional output difference ΔE/E corresponds to a voltage difference of ΔE/(<i>n</i>E).</p>
+      </div>
+      <div class="lv" data-lv="4" data-t="error mechanisms and quantum AC">
+        <p>Thomson and Peltier heating make the DC response depend on polarity, hence the reversed DC. At low frequency the element temperature ripples with the waveform; at high frequency, skin effect and stray reactances bend the response. Planar multijunction converters reach AC-DC differences known to well under a microvolt per volt at audio frequencies.</p>
+        <p>Pulse-driven Josephson synthesizers and programmable-array sampling now give quantum-based AC voltage directly.</p>
+      </div>
+    </div>
+    <div class="sticky"><div class="panel volt-ctl">
+      <h4>Thermal converter</h4>
+      <div class="fig short" id="ac-fig" style="height:180px"></div>
+      <div class="row"><span class="small mut">Feed the heater:</span><div class="seg" id="ac-src"><button data-v="ac" aria-pressed="true">Unknown AC</button><button data-v="dc">Your DC</button></div></div>
+      <div class="ctl"><label for="ac-dc">Your DC</label><input type="range" id="ac-dc" min="0.99" max="1.01" step="0.00001" value="1"><output></output></div>
+      <div class="row"><button class="btn" id="ac-dn">− 10 µV</button><button class="btn" id="ac-up">+ 10 µV</button></div>
+      <div class="ctl"><label for="ac-f">Frequency</label><input type="range" id="ac-f" min="1" max="6" step="0.05" value="3"><output></output></div>
+      <div class="reads">
+        <div class="read hlb"><div class="k">Output, AC minus DC</div><div class="v" id="ac-null"></div></div>
+        <div class="read"><div class="k">δ at this frequency</div><div class="v" id="ac-d"></div></div>
+        <div class="read hl"><div class="k">So the AC is</div><div class="v" id="ac-res">–</div></div>
+      </div>
+      <div class="fig short" id="ac-curve" style="height:170px"></div>
+      <p class="note">Illustrative converter: its AC-DC difference rises at low frequency (thermal ripple) and high frequency (reactance and skin effect).</p>
+    </div></div>
+  </div>
+</div>
+</section>
+
+<!-- ============ LOADING AND NOISE ============ -->
+<section class="band storm2" id="noise">
+<div class="w">
+  <div class="kicker">Chapter 6 · Low frequency</div>
+  <h2>Loading, hum and the hiss of hot electrons</h2>
+  <div class="two">
+    <div>
+      <p class="lead">Every measurement borrows a little from what it measures, the power line hums into every cable, and every resistor hisses with thermal noise. Three instruments, three villains.</p>
+      <span class="goal" data-goal="nplc">Pick an integration time that kills the hum</span>
+      <div class="lv" data-lv="1" data-t="borrowing and hum">
+        <p>A meter has to borrow a little current to see a voltage. If the source is weak (high resistance), the borrowing pulls its voltage down, like checking a tire's pressure lets a little air out. And the 60 Hz from the wall leaks into every cable as <b>hum</b>. A meter that averages over exactly one power-line wiggle sees the hum cancel itself.</p>
+      </div>
+      <div class="lv" data-lv="2" data-t="input impedance, NPLC, guarding">
+        <p>On DC volts, choose the meter's high-impedance input (over 10 GΩ) for high-impedance sources. Set the integration time to a whole number of power-line cycles (NPLC 1, 10 or 100) so hum averages out. For high resistance, use guarding so leakage currents bypass the measurement, and ground at one point to avoid ground loops.</p>
+      </div>
+      <div class="lv" data-lv="3" data-t="the three equations">
+        <p>Loading: <i>V</i><sub>read</sub> = <i>V</i><sub>s</sub>·<i>R</i><sub>in</sub>/(<i>R</i><sub>s</sub> + <i>R</i><sub>in</sub>). Integration over time <i>T</i> passes a sine of frequency <i>f</i> with gain |sin(π<i>fT</i>)/(π<i>fT</i>)|, zero whenever <i>f T</i> is a whole number. Johnson noise:</p>
+        <div class="eq">vₙ = √(4 k T R B)</div>
+      </div>
+      <div class="lv" data-lv="4" data-t="noise thermometry and 1/f">
+        <p>Johnson–Nyquist noise follows from the fluctuation–dissipation theorem. Johnson noise thermometry, comparing a resistor's noise with a quantum-synthesized reference, measured <i>k</i> directly and helped fix its value before the 2019 redefinition.</p>
+        <p>Below white noise sits 1/<i>f</i> noise in references and amplifiers. Averaging beats white noise but not 1/<i>f</i>: the Allan deviation of a Zener flattens out, which is why its history matters more than any single long reading.</p>
+      </div>
+    </div>
+    <div class="sticky">
+      <div class="panel volt-ctl">
+        <h4>Loading: 10 V behind a resistance</h4>
+        <div class="ctl"><label for="ld-rs">Source resistance</label><input type="range" id="ld-rs" min="1" max="10" step="0.05" value="6"><output></output></div>
+        <div class="row"><span class="small mut">Meter input:</span><div class="seg" id="ld-in"><button data-v="1e7" aria-pressed="true">10 MΩ</button><button data-v="1e10">Over 10 GΩ</button></div></div>
+        <div class="reads"><div class="read hlb"><div class="k">Meter reads</div><div class="v" id="ld-read"></div></div><div class="read"><div class="k">Loading error</div><div class="v" id="ld-err"></div></div></div>
+      </div>
+      <div class="panel volt-ctl" style="margin-top:22px">
+        <h4>Integration time vs 60 Hz hum</h4>
+        <div class="fig short" id="np-fig" style="height:200px"></div>
+        <div class="ctl"><label for="np-n">Integration time</label><input type="range" id="np-n" min="-1.7" max="1" step="0.01" value="-0.52"><output></output></div>
+        <div class="reads"><div class="read hlb"><div class="k">Hum left (of 1 mV)</div><div class="v" id="np-res"></div></div><div class="read"><div class="k">Readings per second</div><div class="v" id="np-rate"></div></div></div>
+      </div>
+      <div class="panel volt-ctl" style="margin-top:22px">
+        <h4>Johnson noise</h4>
+        <div class="ctl"><label for="jn-r">Resistance</label><input type="range" id="jn-r" min="0" max="9" step="0.05" value="4"><output></output></div>
+        <div class="ctl"><label for="jn-b">Bandwidth</label><input type="range" id="jn-b" min="-1" max="6" step="0.05" value="1"><output></output></div>
+        <div class="ctl"><label for="jn-t">Temperature</label><input type="range" id="jn-t" min="4" max="400" step="1" value="296"><output></output></div>
+        <div class="reads"><div class="read hlb"><div class="k">Noise, rms</div><div class="v" id="jn-v"></div></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- ============ TESLA ============ -->
+<section class="band" id="tesla">
+<div class="w">
+  <div class="kicker">Chapter 7 · Low frequency</div>
+  <h2>Tesla's corner: coils, capacitors and resonance</h2>
+  <div class="two">
+    <div>
+      <p class="lead">Inductors and capacitors trade energy back and forth at one natural frequency. Match two of those swings and a Tesla coil throws lightning. Tune the top load until the secondary rings with the primary.</p>
+      <span class="goal" data-goal="tesla">Tune the coil to resonance</span>
+      <div class="lv" data-lv="1" data-t="a swing">
+        <p>Push a swing at just the right rhythm and it goes higher every time. A coil (inductance, L) and a capacitor (C) make an electrical swing: energy sloshes between a magnetic field and an electric field at one natural frequency. A Tesla coil uses two tuned swings so the second one builds up enormous voltage.</p>
+      </div>
+      <div class="lv" data-lv="2" data-t="LCR meters">
+        <p>An LCR meter measures inductance, capacitance and resistance with a small AC signal at a test frequency you choose, such as 100 Hz, 1 kHz or 100 kHz. The answer depends on that frequency and on the circuit model (series or parallel), so match the procedure's settings, use four-terminal-pair leads, and run open and short corrections first.</p>
+      </div>
+      <div class="lv" data-lv="3" data-t="resonance and Q">
+        <div class="eq">f₀ = 1 / (2π√(LC)),   Q = (1/R)·√(L/C)</div>
+        <p>for a series RLC circuit. Near resonance the response falls to 1/√2 of its peak at f₀ ± f₀/(2Q), so a high-Q coil must be tuned closely before it responds.</p>
+      </div>
+      <div class="lv" data-lv="4" data-t="the calculable capacitor">
+        <p>The Thompson–Lampard theorem says the cross-capacitance of a symmetric four-electrode system, per unit length, depends only on geometry: (ε₀ ln 2)/π ≈ 1.953 549 pF/m. Calculable capacitors tied the farad, and through quadrature bridges the ohm, to the metre, and gave the most precise tests of <i>R</i><sub>K</sub> = <i>h</i>/<i>e</i>² before 2019.</p>
+      </div>
+    </div>
+    <div class="sticky"><div class="panel volt-ctl">
+      <h4>Tune the secondary</h4>
+      <div class="cv" style="height:260px"><canvas id="ts-cv" style="width:100%;height:260px" aria-label="A Tesla coil whose arcs grow as it is tuned to resonance"></canvas></div>
+      <div class="ctl"><label for="ts-c">Top-load capacitance</label><input type="range" id="ts-c" min="5" max="40" step="0.05" value="14"><output></output></div>
+      <div class="reads">
+        <div class="read"><div class="k">Primary rings at</div><div class="v" id="ts-fp"></div></div>
+        <div class="read hlb"><div class="k">Secondary rings at</div><div class="v" id="ts-fs"></div></div>
+        <div class="read hl"><div class="k">Response</div><div class="v" id="ts-g"></div></div>
+      </div>
+      <p class="note">Sample coil: secondary inductance 40 mH, Q of 60, primary tuned to 250 kHz.</p>
+    </div></div>
+  </div>
+</div>
+</section>
+
+<!-- ============ THE BENCH ============ -->
+<section class="band storm2" id="bench">
+<div class="w">
+  <div class="kicker">Chapter 8 · At the bench</div>
+  <h2>Specs, TUR and a 10 V budget</h2>
+  <div class="two">
+    <div>
+      <p class="lead">Everything above ends in a decision at the bench: is this meter in tolerance? That needs the meter's spec, a standard good enough to test it, and an honest budget.</p>
+      <span class="goal" data-goal="reflex">Score 8 or more in the DC/LF drill</span>
+      <div class="lv" data-lv="1" data-t="a spec is a promise">
+        <p>A meter's specification is a promise: "for a year after calibration, in this temperature range, my reading is within this much of the truth." Checking the promise needs a standard several times better than the promise, or you cannot tell a good meter from a lucky one.</p>
+      </div>
+      <div class="lv" data-lv="2" data-t="reading a DMM spec">
+        <p>Specs come as ± (ppm of reading + ppm of range), different for 24 hours, 90 days and 1 year after calibration, valid within ±1 °C or so of the calibration temperature; outside that, add the temperature coefficient. The test uncertainty ratio is the meter's tolerance over the expanded uncertainty of your calibration.</p>
+      </div>
+      <div class="lv" data-lv="3" data-t="building the budget">
+        <p>For a 10 V calibration with a Zener reference, the budget holds the reference's certificate uncertainty, its drift since calibration, its temperature sensitivity, the meter's noise (Type A) and resolution, thermal EMFs and loading. Combine by root-sum-square and expand with <i>k</i> = 2.</p>
+      </div>
+      <div class="lv" data-lv="4" data-t="when the meter beats the calibrator">
+        <p>A top 8½-digit meter's 24-hour spec on 10 V is under a part per million: tighter than most multifunction calibrators can verify. Labs then lean on a Josephson system or a well-characterized Zener, transfer techniques, and guard-banded decision rules instead of a 4:1 ratio.</p>
+      </div>
+    </div>
+    <div>
+      <div class="panel volt-ctl">
+        <h4>Can this calibrator test this meter?</h4>
+        <div class="row"><span class="small mut">Meter spec:</span><div class="seg" id="sp-int"><button data-v="0">24 hours</button><button data-v="1">90 days</button><button data-v="2" aria-pressed="true">1 year</button></div></div>
+        <div class="ctl"><label for="sp-v">Reading on 10 V range</label><input type="range" id="sp-v" min="0.1" max="10" step="0.1" value="10"><output></output></div>
+        <div class="ctl"><label for="sp-t">Lab temperature</label><input type="range" id="sp-t" min="18" max="28" step="0.1" value="23"><output></output></div>
+        <div class="row"><span class="small mut">Standard:</span><div class="seg" id="sp-std"><button data-v="cal" aria-pressed="true">Multifunction calibrator</button><button data-v="zen">Zener + Josephson history</button></div></div>
+        <div class="reads">
+          <div class="read"><div class="k">Meter tolerance</div><div class="v" id="sp-tol"></div></div>
+          <div class="read"><div class="k">Standard's U, k = 2</div><div class="v" id="sp-u"></div></div>
+          <div class="read hl"><div class="k">TUR</div><div class="v" id="sp-tur"></div></div>
+        </div>
+        <p class="note">Illustrative specs in the range of high-end 8½-digit meters and calibrators; calibrated at 23 °C.</p>
+      </div>
+      <div class="panel volt-ctl" style="margin-top:22px"><h4>Budget: a meter at 10 V against a Zener</h4><div id="bud-dclf"></div></div>
+      <div class="panel volt-ctl" style="margin-top:22px"><h4>DC/LF reflex drill</h4><div id="rx"></div></div>
+    </div>
+  </div>
+</div>
+</section>
+
+<footer class="band storm">
+<div class="w">
+  <h3>Sources</h3>
+  <div class="srcs">
+    <div><h4>Units and standards</h4><ul>
+      <li>BIPM, <a href="https://www.bipm.org/en/publications/si-brochure">SI Brochure</a>, 9th edition, and the mise en pratique for the electrical units.</li>
+      <li>JCGM 100:2008 (GUM) and JCGM 200:2012 (VIM), <a href="https://www.bipm.org/en/committees/jc/jcgm/publications">JCGM publications</a>.</li>
+      <li>NIST Technical Note 1297, <a href="https://www.nist.gov/pml/nist-technical-note-1297">guidelines for evaluating uncertainty</a>.</li>
+    </ul></div>
+    <div><h4>Low-level DC</h4><ul>
+      <li>Keithley (Tektronix), Low Level Measurements Handbook, 7th edition: thermoelectric coefficients, offset compensation and the delta method.</li>
+      <li>A. M. Thompson and D. G. Lampard, A new theorem in electrostatics and its application to calculable standards of capacitance, Nature 177, 888 (1956).</li>
+    </ul></div>
+  </div>
+  <p class="note">A study aid built from published sources. Sample histories, instrument specs and the converter curve are illustrative, not any instrument's or lab's figures. <a href="../metrology/">Back to the metrology menu</a>.</p>
+</div>
+</footer>
+
+<script src="../kit/core.js"></script>
+<script src="js/config.js"></script>
+<script src="../kit/nav.js"></script>
+<script src="../kit/fx.js"></script>
+<script src="../kit/levels.js"></script>
+<script src="../kit/cast.js"></script>
+<script src="../kit/drill.js"></script>
+<script src="js/lab.js"></script>
+<script src="js/lab2.js"></script>
+</body>
+</html>

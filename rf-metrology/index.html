@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en" data-lab="rf">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RF Metrology Lab</title>
+<meta name="description" content="An interactive comic lab on RF and microwave metrology, themed as deep-space radar: decibels, reflections and VSWR, the Smith chart, RF power and mismatch, network analyzer calibration and noise, explained from the ground floor up to graduate level.">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bangers&family=Comic+Neue:wght@400;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="../kit/ladder.css">
+<link rel="stylesheet" href="rf.css">
+</head>
+<body>
+<a class="skip" href="#case">Skip to the labs</a>
+<nav id="nav"></nav>
+
+<!-- ============ COVER ============ -->
+<header class="band cover space" id="top">
+<div class="w">
+  <div class="masthead"><span class="issue">Issue #3</span><span class="price">RF and microwave · +60 dBm to −174 dBm/Hz</span></div>
+  <div class="hero">
+    <div>
+      <h1>Signals from deep space!</h1>
+      <div class="subtitle">Radar, echoes and the faintest whispers in the universe</div>
+      <p class="lead">At radio frequencies every cable is a highway for waves, every connector an echo, and the weakest signals are quieter than the hiss of a warm resistor. Start on the ground floor with echoes and decibels and climb to error models, microcalorimeters and the quantum limit of amplifiers.</p>
+      <div class="row"><a class="btn big pri" href="#case">Crack the case</a><a class="btn big" href="#waves">Start with decibels</a></div>
+    </div>
+    <div class="radar-wrap"><canvas id="radar-cv" aria-label="A radar scope sweeping for blips. Click it to send a ping."></canvas><span class="radar-hint">Click to ping</span></div>
+  </div>
+  <h3 class="pick-h">Choose your floor</h3>
+  <div class="floor-pick">
+    <button data-setlv="1" class="lvb1"><span class="lv-f">G</span><b>Ground floor</b><small>No electronics needed. Echoes, ripples and plain words.</small></button>
+    <button data-setlv="2" class="lvb2"><span class="lv-f">B</span><b>Bench</b><small>Calibration technicians: torque wrenches, sensors and analyzers.</small></button>
+    <button data-setlv="3" class="lvb3"><span class="lv-f">E</span><b>Engineer</b><small>An EE degree: reflection coefficients, error models, budgets.</small></button>
+    <button data-setlv="4" class="lvb4"><span class="lv-f">D</span><b>Deep end</b><small>Graduate level: microcalorimeters, TRL and quantum-limited noise.</small></button>
+  </div>
+</div>
+</header>
+
+<!-- ============ THE CASE ============ -->
+<section class="band nebula" id="case">
+<div class="w">
+  <div class="case-head">
+    <div><div class="kicker">Chapter zero</div><h2>The case of the vanishing milliwatt</h2></div>
+    <span class="goal" data-goal="case">Crack both cases</span>
+  </div>
+  <p class="lead">Two measurements gone strange in the RF lab. Tap the characters, read their alibis, then name the culprit.</p>
+  <h3>Case 1: who stole 7 % of the power?</h3>
+  <div class="strip" id="strip-power"></div>
+  <h3>Case 2: the cable that moved</h3>
+  <div class="strip" id="strip-cable"></div>
+</div>
+</section>
+
+<!-- ============ WAVES AND DECIBELS ============ -->
+<section class="band" id="waves">
+<div class="w">
+  <div class="kicker">Chapter 1 · Start here</div>
+  <h2>Waves and decibels</h2>
+  <div class="two">
+    <div>
+      <p class="lead">RF power spans from kilowatt radars to signals a billion billion times weaker. Nobody writes those numbers out; they count in decibels. Fly the slider down the power ladder and hit the three targets.</p>
+      <span class="goal" data-goal="db">Hit all three power targets</span>
+      <div class="lv" data-lv="1" data-t="light you cannot see">
+        <p>Radio waves are light you cannot see, with wavelengths from metres down to millimetres. Because signals range from kilowatts to whispers, engineers count powers of ten instead of zeros: every <b>10 dB</b> is a factor of ten, every <b>3 dB</b> about a factor of two. <b>0 dBm</b> means one milliwatt, so +30 dBm is a watt and −30 dBm is a microwatt.</p>
+      </div>
+      <div class="lv" data-lv="2" data-t="bench conversions">
+        <p>Keep the conversions in your fingers: dBm = 10 log₁₀(P / 1 mW). +3 dB doubles, −3 dB halves, +10 dB multiplies by ten. Check the band, the connector type and the maximum input of your sensor before you connect anything: a thermocouple sensor rated for +20 dBm does not survive the wrong end of a +40 dBm amplifier.</p>
+      </div>
+      <div class="lv" data-lv="3" data-t="power and voltage dB, wavelength">
+        <p>A power ratio is 10 log₁₀(P₂/P₁) dB; a voltage ratio across the same impedance is 20 log₁₀(V₂/V₁) dB. In free space λ = c/f; inside a coaxial cable the wave travels slower, by the velocity factor 1/√ε<sub>r</sub>, so the wavelength is shorter.</p>
+      </div>
+      <div class="lv" data-lv="4" data-t="the noise floor of the universe">
+        <p>The thermal noise of a matched resistor at 290 K is <i>kT</i> ≈ −174 dBm in every hertz of bandwidth. Antenna noise temperature, the cosmic microwave background at 2.725 K and, at the extreme, the quantum limit of about <i>hf</i>/<i>k</i> (0.48 K at 10 GHz) set how faint a signal any receiver can ever hear.</p>
+      </div>
+    </div>
+    <div class="sticky"><div class="panel radar-ctl">
+      <h4>The power ladder</h4>
+      <div class="ladderbar" id="db-bar"></div>
+      <div class="ctl"><label for="db-p">Power</label><input type="range" id="db-p" min="-170" max="70" step="0.5" value="0"><output></output></div>
+      <div class="reads">
+        <div class="read hlb big"><div class="k">In watts</div><div class="v" id="db-w"></div></div>
+        <div class="read"><div class="k">In dBW</div><div class="v" id="db-dbw"></div></div>
+      </div>
+      <div class="targets" id="db-tg"></div>
+      <h4 style="margin-top:18px">Band and wavelength</h4>
+      <div class="ctl"><label for="wl-f">Frequency</label><input type="range" id="wl-f" min="6" max="11" step="0.01" value="9.92"><output></output></div>
+      <div class="reads"><div class="read"><div class="k">Band</div><div class="v" id="wl-band"></div></div><div class="read hlb"><div class="k">Wavelength</div><div class="v" id="wl-l"></div></div><div class="read"><div class="k">In PTFE coax</div><div class="v" id="wl-c"></div></div></div>
+      <p class="note">Landmark powers are rough, typical values. Band letters follow the IEEE radar designations.</p>
+    </div></div>
+  </div>
+</div>
+</section>
+
+<!-- ============ ECHOES ON THE LINE ============ -->
+<section class="band nebula" id="lines">
+<div class="w">
+  <div class="kicker">Chapter 2 · Waves and lines</div>
+  <h2>Echoes on the line</h2>
+  <div class="two">
+    <div>
+      <p class="lead">Send a wave down a cable and whatever the end cannot swallow comes back. The going and returning waves add into a standing wave. Change the load and watch the echo grow or vanish.</p>
+      <span class="goal" data-goal="match">Match the load: VSWR under 1.05</span>
+      <div class="lv" data-lv="1" data-t="echoes">
+        <p>Shout into a canyon and the echo comes back; shout into a thick curtain and it does not. A cable works the same way: a <b>matched</b> load at the end swallows the whole wave, while an open or shorted end throws it all back. The outgoing and returning waves add up to a pattern of peaks and dips that stays put: a <b>standing wave</b>.</p>
+      </div>
+      <div class="lv" data-lv="2" data-t="connectors and VSWR">
+        <p>Cables, adapters and loads are specified by VSWR or return loss. Tighten connectors with the right torque wrench, keep their faces clean, gauge the centre-pin depth before mating precision connectors, and retire damaged adapters: one bad adapter spoils every measurement made through it.</p>
+      </div>
+      <div class="lv" data-lv="3" data-t="the four numbers">
+        <div class="eq">Γ = (Z_L − Z₀)/(Z_L + Z₀),   VSWR = (1 + |Γ|)/(1 − |Γ|)</div>
+        <p>Return loss = −20 log₁₀|Γ| dB, and mismatch loss = −10 log₁₀(1 − |Γ|²) dB. A VSWR of 1.2 is |Γ| ≈ 0.091, a return loss near 21 dB, and loses only 0.036 dB.</p>
+      </div>
+      <div class="lv" data-lv="4" data-t="telegrapher's equations">
+        <p>On a real line V(z) = V⁺(e^(−γz) + Γ e^(γz)) with γ = α + jβ = √((R + jωL)(G + jωC)) and Z₀ = √((R + jωL)/(G + jωC)). Loss and dispersion make Z₀ complex and frequency dependent. Precision air lines are primary impedance standards because their Z₀ follows from measured diameters alone.</p>
+      </div>
+    </div>
+    <div class="sticky"><div class="panel radar-ctl">
+      <h4>Transmission line</h4>
+      <div class="cv" style="height:220px"><canvas id="ln-cv" style="width:100%;height:220px" aria-label="Forward, reflected and standing waves on a transmission line"></canvas></div>
+      <div class="row"><span class="small mut">Load:</span><div class="seg" id="ln-pre"><button data-v="50,0">50 Ω</button><button data-v="1e6,0">Open</button><button data-v="0,0">Short</button><button data-v="100,0" aria-pressed="true">100 Ω</button><button data-v="73,42">Antenna</button></div></div>
+      <div class="ctl"><label for="ln-r">Resistance</label><input type="range" id="ln-r" min="0" max="250" step="0.5" value="100"><output></output></div>
+      <div class="ctl"><label for="ln-x">Reactance</label><input type="range" id="ln-x" min="-150" max="150" step="0.5" value="0"><output></output></div>
+      <div class="reads">
+        <div class="read"><div class="k">|Γ|</div><div class="v" id="ln-g"></div></div>
+        <div class="read hlb"><div class="k">VSWR</div><div class="v" id="ln-v"></div></div>
+        <div class="read"><div class="k">Return loss</div><div class="v" id="ln-rl"></div></div>
+        <div class="read"><div class="k">Mismatch loss</div><div class="v" id="ln-ml"></div></div>
+      </div>
+    </div></div>
+  </div>
+</div>
+</section>
+
+<!-- ============ SMITH CHART ============ -->
+<section class="band" id="smith">
+<div class="w">
+  <div class="kicker">Chapter 3 · Waves and lines</div>
+  <h2>The Smith chart is a star map</h2>
+  <div class="two">
+    <div>
+      <p class="lead">Every possible load fits on one round map: perfect match at the centre, total reflection on the rim. Fly your probe across it and reach the three target stars.</p>
+      <span class="goal" data-goal="smith">Reach all three target stars</span>
+      <div class="lv" data-lv="1" data-t="a map of every load">
+        <p>Short circuit, open circuit and everything between fit on one circle. The <b>centre</b> is a perfect match, the <b>rim</b> is total reflection, the top half is coil-like (inductive) and the bottom half capacitor-like. Engineers read the load, the echo and the VSWR off this map at a glance.</p>
+      </div>
+      <div class="lv" data-lv="2" data-t="reading it on an analyzer">
+        <p>On a network analyzer, put a marker on the trace and read R + jX directly. A trace that spirals as frequency rises is a length of line (delay); a tight knot near the centre is a good load; a trace hugging the rim is a nearly lossless open, short or reactance.</p>
+      </div>
+      <div class="lv" data-lv="3" data-t="circles and rotation">
+        <p>The chart is the Γ plane, overlaid with circles of constant normalized resistance <i>r</i> and arcs of constant reactance <i>x</i>, with <i>z</i> = <i>Z</i>/<i>Z</i>₀:</p>
+        <div class="eq">Γ = (z − 1)/(z + 1),   z = (1 + Γ)/(1 − Γ)</div>
+        <p>Circles of constant |Γ| (constant VSWR) are centred on the origin. Adding line between load and generator rotates the point clockwise by 2βl.</p>
+      </div>
+      <div class="lv" data-lv="4" data-t="Möbius maps and matching">
+        <p>z ↦ Γ is a bilinear (Möbius) transform, so circles map to circles and angles are preserved. Matching networks are paths on the chart: series elements slide along constant-<i>r</i> circles, shunt elements along constant-<i>g</i> circles of the admittance chart, and a network is a route from the load to the centre.</p>
+      </div>
+    </div>
+    <div class="sticky"><div class="panel radar-ctl">
+      <h4>Fly the probe</h4>
+      <div class="smith-wrap" id="sm-host" tabindex="0" role="application" aria-label="Smith chart. Drag the probe, or use the arrow keys to move it."></div>
+      <div class="reads">
+        <div class="read hlb"><div class="k">Impedance</div><div class="v" id="sm-z"></div></div>
+        <div class="read"><div class="k">Γ</div><div class="v" id="sm-g"></div></div>
+        <div class="read"><div class="k">VSWR</div><div class="v" id="sm-v"></div></div>
+      </div>
+      <p class="small" id="sm-msg" aria-live="polite"></p>
+      <div class="row"><button class="btn" id="sm-new">New star map</button></div>
+    </div></div>
+  </div>
+</div>
+</section>
+
+<!-- ============ RF POWER ============ -->
+<section class="band nebula" id="power">
+<div class="w">
+  <div class="kicker">Chapter 4 · Measuring RF</div>
+  <h2>RF power and the mismatch monster</h2>
+  <div class="two">
+    <div>
+      <p class="lead">RF power is measured the way laser power is: let it heat something and find the DC power that makes the same heat. Then the mismatch monster takes its cut. Balance the thermistor bridge, then size the monster.</p>
+      <span class="goal" data-goal="power">Measure the RF power by DC substitution</span>
+      <div class="lv" data-lv="1" data-t="heat, again">
+        <p>A tiny bead called a thermistor changes its resistance when it warms. A bridge circuit keeps the bead at one temperature with DC. Apply RF and the bridge has to supply less DC to stay balanced; the DC it saved equals the RF it absorbed. The catch: waves bounce between source and sensor, so how much power gets in depends on how those bounces line up.</p>
+      </div>
+      <div class="lv" data-lv="2" data-t="sensors and the 50 MHz reference">
+        <p>Power sensors carry a calibration factor for each frequency on their certificate and are checked against the power meter's 1 mW, 50 MHz reference. Zero the sensor, torque the connector, apply the calibration factor, and estimate mismatch from the source and sensor VSWR.</p>
+      </div>
+      <div class="lv" data-lv="3" data-t="calibration factor and mismatch">
+        <p>Calibration factor <i>K</i><sub>b</sub> = η<sub>e</sub>(1 − |Γ<sub>L</sub>|²), where η<sub>e</sub> is the sensor's effective efficiency. The mismatch between generator and sensor gives limits</p>
+        <div class="eq">(1 ± |Γ_g||Γ_L|)² ≈ 1 ± 2|Γ_g||Γ_L|</div>
+        <p>and, because the phase is unknown, an arcsine (U-shaped) distribution with standard uncertainty √2·|Γ<sub>g</sub>||Γ<sub>L</sub>|.</p>
+      </div>
+      <div class="lv" data-lv="4" data-t="microcalorimeters">
+        <p>Primary RF power standards are microcalorimeters: a thermistor mount in a thermally isolated, temperature-controlled body. Its effective efficiency comes from the heat the RF leaves behind in the mount's walls, measured with thermopiles and traced to DC power, so to volts and ohms and the quantum standards.</p>
+      </div>
+    </div>
+    <div class="sticky">
+      <div class="panel radar-ctl">
+        <h4>Thermistor bridge, 200 Ω bead</h4>
+        <div class="fig short" id="tb-fig" style="height:190px"></div>
+        <div class="row"><button class="btn" id="tb-rf" aria-pressed="false">Turn RF on</button><button class="btn" id="tb-dn">− 1 µW</button><button class="btn" id="tb-up">+ 1 µW</button><button class="btn" id="tb-new">New source</button></div>
+        <div class="ctl"><label for="tb-p">DC bias power</label><input type="range" id="tb-p" min="0" max="20" step="0.001" value="9"><output></output></div>
+        <div class="reads">
+          <div class="read"><div class="k">Balanced, RF off</div><div class="v" id="tb-off">–</div></div>
+          <div class="read"><div class="k">Balanced, RF on</div><div class="v" id="tb-on">–</div></div>
+          <div class="read hlb"><div class="k">RF absorbed</div><div class="v" id="tb-res">–</div></div>
+        </div>
+        <p class="small" id="tb-msg" aria-live="polite">Null the needle with RF off, then with RF on. Within 2 µW of centre counts as balanced.</p>
+      </div>
+      <div class="panel radar-ctl" style="margin-top:22px">
+        <h4>Size the mismatch monster</h4>
+        <div class="fig short" id="mm-fig" style="height:200px"></div>
+        <div class="ctl"><label for="mm-g">Source VSWR</label><input type="range" id="mm-g" min="1" max="2.5" step="0.01" value="1.5"><output></output></div>
+        <div class="ctl"><label for="mm-l">Sensor VSWR</label><input type="range" id="mm-l" min="1" max="2.5" step="0.01" value="1.5"><output></output></div>
+        <div class="reads"><div class="read hl"><div class="k">Mismatch limits</div><div class="v" id="mm-lim"></div></div><div class="read"><div class="k">Standard u, U-shaped</div><div class="v" id="mm-u"></div></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- ============ NETWORK ANALYZER ============ -->
+<section class="band" id="vna">
+<div class="w">
+  <div class="kicker">Chapter 5 · Measuring RF</div>
+  <h2>Sonar for circuits: the network analyzer</h2>
+  <div class="two">
+    <div>
+      <p class="lead">A network analyzer pings a device and listens to the echo, but its own cables echo too. Measure the three standards so it can learn its own errors, then measure the mystery load and see the correction work.</p>
+      <span class="goal" data-goal="vna">Calibrate and measure the mystery load</span>
+      <div class="lv" data-lv="1" data-t="sonar that learns its own echoes">
+        <p>Like sonar, a network analyzer sends a wave and listens to what comes back. Its cables and connectors make echoes of their own, so it first measures three things whose echoes are known exactly: a <b>short</b>, an <b>open</b> and a perfect <b>load</b>. From those it works out its own errors and removes them from every later measurement.</p>
+      </div>
+      <div class="lv" data-lv="2" data-t="calibrating at the bench">
+        <p>Calibrate at the end of the test cables, with a kit whose standard definitions are loaded in the analyzer. Torque every connection, do not move the cables after calibrating, and check a verification standard before you trust a result.</p>
+      </div>
+      <div class="lv" data-lv="3" data-t="the one-port error model">
+        <div class="eq">Γ_m = e₀₀ + e₀₁e₁₀·Γ / (1 − e₁₁Γ)</div>
+        <p>Three known standards give three equations for the directivity e₀₀, the source match e₁₁ and the reflection tracking e₀₁e₁₀. With a perfect load, e₀₀ is simply what the load measures; the short and open then give e₁₁ and e₀₁e₁₀, and the analyzer inverts the model for every device.</p>
+      </div>
+      <div class="lv" data-lv="4" data-t="12 terms, TRL and uncertainty">
+        <p>Two-port calibrations use 12 error terms (SOLT) or self-calibration such as TRL, which needs only a thru, a reflect of unknown value and a line of known impedance, so the line (often a precision air line) becomes the impedance standard. Uncertainty comes from the standards' definitions, connector repeatability, cable stability and noise, and is propagated through the error model.</p>
+      </div>
+    </div>
+    <div class="sticky"><div class="panel radar-ctl">
+      <h4>One-port calibration</h4>
+      <div class="fig" id="vn-fig" style="height:280px"></div>
+      <div class="legend"><span><i style="background:var(--red)"></i>Raw, uncorrected</span><span><i style="background:var(--blue)"></i>Corrected</span><span><i style="background:var(--yellow)"></i>Truth, revealed after</span></div>
+      <div class="row"><button class="btn" data-std="s">Measure SHORT</button><button class="btn" data-std="o">Measure OPEN</button><button class="btn" data-std="l">Measure LOAD</button></div>
+      <div class="row"><button class="btn pri" id="vn-dut" disabled>Measure the mystery load</button><button class="btn" id="vn-flex" disabled>Flex the cable</button><button class="btn" id="vn-reset">Start over</button></div>
+      <div class="reads">
+        <div class="read"><div class="k">Directivity</div><div class="v" id="vn-e00">–</div></div>
+        <div class="read"><div class="k">Source match</div><div class="v" id="vn-e11">–</div></div>
+        <div class="read hlb"><div class="k">Mystery load, corrected</div><div class="v" id="vn-res">–</div></div>
+      </div>
+      <p class="small" id="vn-msg" aria-live="polite">Measure all three standards first.</p>
+    </div></div>
+  </div>
+</div>
+</section>
+
+<!-- ============ DEEP-SPACE LINK ============ -->
+<section class="band nebula" id="noise">
+<div class="w">
+  <div class="kicker">Chapter 6 · Deep space</div>
+  <h2>Noise and the deep-space link</h2>
+  <div class="two">
+    <div>
+      <p class="lead">Everything warm hisses. A probe 160 times farther than Earth is from the Sun sends a whisper of about an attowatt. Choose the dish, the receiver and the data rate, and close the link.</p>
+      <span class="goal" data-goal="link">Hear a probe at 150 AU or more at 160 bits per second</span>
+      <div class="lv" data-lv="1" data-t="the hiss of warm things">
+        <p>Anything warm gives off radio noise: you, the ground, the receiver's own parts. A faint signal has to stand above that hiss. Deep-space antennas are enormous to collect more signal, and their first amplifiers are cooled close to absolute zero so they add as little hiss as possible.</p>
+      </div>
+      <div class="lv" data-lv="2" data-t="measuring noise figure">
+        <p>Noise figure is measured with a calibrated noise source switched on and off: the Y-factor method. Use the source's ENR table at your frequencies, account for cable losses ahead of the device, and keep interference out, since it looks exactly like extra noise.</p>
+      </div>
+      <div class="lv" data-lv="3" data-t="Y-factor, Friis and link budgets">
+        <p>With the source on and off, Y = N<sub>on</sub>/N<sub>off</sub>, and NF = ENR − 10 log₁₀(Y − 1) dB for a 290 K cold state. Cascaded stages follow Friis, T = T₁ + T₂/G₁ + …, so the first amplifier dominates. A link closes when</p>
+        <div class="eq">Eb/N₀ = P_r − 10 log₁₀(k T_sys) − 10 log₁₀(R) ≥ threshold</div>
+      </div>
+      <div class="lv" data-lv="4" data-t="thermal standards and the quantum limit">
+        <p>Primary noise standards are matched loads at known physical temperatures, cryogenic and hot, traced to the kelvin; radiometers compare devices against them. A phase-insensitive linear amplifier must add at least about <i>hf</i>/2<i>k</i> of noise temperature, about 0.2 K at 8.4 GHz, which is why masers and parametric amplifiers once mattered so much to deep-space listening.</p>
+      </div>
+    </div>
+    <div class="sticky"><div class="panel radar-ctl">
+      <h4>Link budget</h4>
+      <div class="cv" style="height:170px"><canvas id="lk-cv" style="width:100%;height:170px" aria-label="A probe far from Earth sending a signal to a dish"></canvas></div>
+      <div class="ctl"><label for="lk-d">Distance</label><input type="range" id="lk-d" min="-1" max="2.4" step="0.01" value="2.2"><output></output></div>
+      <div class="ctl"><label for="lk-ant">Ground dish</label><input type="range" id="lk-ant" min="10" max="70" step="1" value="34"><output></output></div>
+      <div class="ctl"><label for="lk-t">Receiver noise temp</label><input type="range" id="lk-t" min="15" max="300" step="1" value="25"><output></output></div>
+      <div class="ctl"><label for="lk-r">Data rate</label><input type="range" id="lk-r" min="1" max="6" step="0.01" value="2.21"><output></output></div>
+      <div class="reads">
+        <div class="read"><div class="k">Received power</div><div class="v" id="lk-pr"></div></div>
+        <div class="read"><div class="k">Noise density</div><div class="v" id="lk-n0"></div></div>
+        <div class="read hlb"><div class="k">Eb/N₀ (need 3 dB)</div><div class="v" id="lk-eb"></div></div>
+      </div>
+      <p class="note">Sample probe: 22 W transmitter, 3.7 m dish at 8.4 GHz, aperture efficiency 0.6 on both ends.</p>
+    </div></div>
+  </div>
+</div>
+</section>
+
+<!-- ============ THE RF BENCH ============ -->
+<section class="band" id="bench">
+<div class="w">
+  <div class="kicker">Chapter 7 · At the bench</div>
+  <h2>The RF bench: a sensor calibration budget</h2>
+  <div class="two">
+    <div>
+      <p class="lead">Calibrating a power sensor at 10 GHz against a reference sensor is a race against mismatch. Build the budget and see which monster wins, then run the RF reflex drill.</p>
+      <span class="goal" data-goal="reflex">Score 8 or more in the RF drill</span>
+      <div class="lv" data-lv="1" data-t="compare against a known sensor">
+        <p>To calibrate a power sensor, you feed the same signal to it and to a reference sensor whose calibration factor is known, and compare. The biggest trouble is rarely the reference itself: it is the waves bouncing between the source and each sensor.</p>
+      </div>
+      <div class="lv" data-lv="2" data-t="direct comparison in practice">
+        <p>Use a source with a good match (a leveled splitter or an isolator helps), torque each connection the same way, repeat the connection several times to capture connector repeatability, and record the source and sensor VSWR so the mismatch term can be estimated honestly.</p>
+      </div>
+      <div class="lv" data-lv="3" data-t="what goes in the budget">
+        <p>The reference's calibration factor uncertainty, the two mismatch terms (generator with reference, generator with device), connector repeatability (Type A), the power meters' instrumentation and linearity, zero and noise, and temperature. Mismatch terms use the U-shaped divisor √2.</p>
+      </div>
+      <div class="lv" data-lv="4" data-t="correlation and better generators">
+        <p>A splitter or a directional coupler feedback loop makes an effective generator match much smaller than the source's own, which shrinks both mismatch terms. When the same generator match appears in two terms, their correlation must be handled, or a full measurement of complex reflection coefficients can replace the limits with a correction.</p>
+      </div>
+    </div>
+    <div>
+      <div class="panel radar-ctl"><h4>Budget: power sensor at 10 GHz by direct comparison</h4><div id="bud-rf"></div></div>
+      <div class="panel radar-ctl" style="margin-top:22px"><h4>RF reflex drill</h4><div id="rx"></div></div>
+    </div>
+  </div>
+</div>
+</section>
+
+<footer class="band space">
+<div class="w">
+  <h3>Sources</h3>
+  <div class="srcs">
+    <div><h4>Units and uncertainty</h4><ul>
+      <li>BIPM, <a href="https://www.bipm.org/en/publications/si-brochure">SI Brochure</a>, 9th edition.</li>
+      <li>JCGM 100:2008 (GUM), <a href="https://www.bipm.org/en/committees/jc/jcgm/publications">JCGM publications</a>.</li>
+      <li>EA-4/02 M, Evaluation of the uncertainty of measurement in calibration: worked examples including RF power and mismatch.</li>
+    </ul></div>
+    <div><h4>RF and microwave</h4><ul>
+      <li>IEEE Std 521, standard letter designations for radar-frequency bands.</li>
+      <li>G. F. Engen and C. A. Hoer, Thru-reflect-line: an improved technique for calibrating the dual six-port automatic network analyzer, IEEE Trans. MTT 27, 987 (1979).</li>
+      <li>NIST RF power and noise metrology programs (microcalorimeters, thermal noise standards).</li>
+    </ul></div>
+  </div>
+  <p class="note">A study aid built from published sources. Landmark powers, the probe and the error terms are illustrative. <a href="../metrology/">Back to the metrology menu</a>.</p>
+</div>
+</footer>
+
+<script src="../kit/core.js"></script>
+<script src="js/config.js"></script>
+<script src="../kit/nav.js"></script>
+<script src="../kit/fx.js"></script>
+<script src="../kit/levels.js"></script>
+<script src="../kit/cast.js"></script>
+<script src="../kit/drill.js"></script>
+<script src="js/lab.js"></script>
+<script src="js/lab2.js"></script>
+</body>
+</html>

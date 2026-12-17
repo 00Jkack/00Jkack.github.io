@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en" data-lab="hub">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Electrical Engineering in Metrology</title>
+<meta name="description" content="Interactive comic labs that teach electrical metrology from the ground floor up: electro-optics, DC and low frequency, RF and microwave, plus the book How We Know How Much.">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bangers&family=Comic+Neue:wght@400;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="../kit/ladder.css">
+<style>
+/* VOICE   a comic shop's spinner rack: three issues and a book, each promising a ride from the ground floor up
+   IDEA    the series checklist page at the back of a comic, with an elevator panel to pick your floor
+   PICTURE three themed covers (laser, lightning, radar) and the real book cover
+   COLOUR  newsprint and ink from the kit; each cover brings its own world
+   TYPE    the kit's Bangers, Comic Neue and IBM Plex Mono
+   LAYOUT  title and floor picker on top, a row of covers, the book beside how-it-works; stacked under 900px */
+.hub-hero{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:center}
+.hub-hero h1{font-size:clamp(44px,6.4vw,84px)}
+.who{display:grid;gap:10px}
+.who div{display:grid;grid-template-columns:40px minmax(0,1fr);gap:10px;align-items:center;background:var(--pan);border:3px solid var(--ink);border-radius:10px;padding:10px 12px;box-shadow:4px 4px 0 var(--shadow);font-size:15.5px}
+.who .lv-f{width:34px;height:34px;font-size:20px}
+.labs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(16px,2.4vw,30px)}
+.lab{position:relative;display:flex;flex-direction:column;text-decoration:none;color:#111;background:#fffef7;border:4px solid #000;border-radius:6px;box-shadow:9px 9px 0 #000;overflow:hidden;transition:transform .16s cubic-bezier(.2,1.3,.4,1),box-shadow .16s}
+.lab:hover,.lab:focus-visible{transform:translate(-3px,-4px) rotate(-.6deg);box-shadow:13px 13px 0 #000}
+.lab:focus-visible{outline:4px dashed var(--blue);outline-offset:6px}
+.lab .mast{display:flex;justify-content:space-between;align-items:center;padding:8px 12px 6px;font:19px/1 var(--display);letter-spacing:.07em;color:#fff}
+.lab .mast span:last-child{font-size:14px;opacity:.9}
+.lab svg.art{display:block;width:100%;height:auto;border-bottom:4px solid #000}
+.lab .body{padding:14px 16px 16px;display:flex;flex-direction:column;gap:8px;flex:1}
+.lab .t{font:clamp(28px,2.6vw,36px)/.98 var(--display);letter-spacing:.03em}
+.lab .z{font:700 15px/1.4 var(--body);color:#3b3940}
+.lab ul{margin:0;padding-left:18px;font-size:14.5px;line-height:1.4;color:#2d2b31}
+.lab .foot{margin-top:auto;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.lab .go{font:20px/1 var(--display);letter-spacing:.07em;background:#ffd400;border:3px solid #000;border-radius:999px;padding:8px 14px 5px;box-shadow:3px 3px 0 #000}
+.lab .badges{font:700 13px var(--body);color:#3b3940;display:flex;align-items:center;gap:6px}
+.lab .badges i{display:inline-block;width:72px;height:12px;border:2px solid #000;border-radius:3px;background:#e9e4d6;overflow:hidden}
+.lab .badges b{display:block;height:100%;background:repeating-linear-gradient(45deg,#ffd400 0 5px,#ff9f00 5px 10px)}
+.lab.eo .mast{background:#e8112d}
+.lab.dc .mast{background:#3b1c8c}
+.lab.rf .mast{background:#0b2a6b}
+.book{display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr);gap:clamp(16px,3vw,34px);align-items:center;background:var(--pan);border:4px solid var(--ink);border-radius:8px;box-shadow:9px 9px 0 var(--shadow);padding:clamp(14px,2.4vw,24px)}
+.book img{width:100%;height:auto;display:block;border:3px solid #000;box-shadow:7px 7px 0 #000;transform:rotate(-2deg)}
+.book h3{font-size:clamp(30px,3.2vw,44px);margin:0 0 6px}
+.tips{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+.tips div{background:var(--pan);border:3px solid var(--ink);border-radius:10px;padding:12px 14px;box-shadow:4px 4px 0 var(--shadow);font-size:15.5px}
+.tips b{display:block;font:21px/1 var(--display);letter-spacing:.05em;margin-bottom:6px}
+@media(max-width:980px){.labs{grid-template-columns:minmax(0,1fr)}.lab svg.art{max-height:220px;object-fit:cover}}
+@media(max-width:900px){.hub-hero{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:560px){.book{grid-template-columns:minmax(0,1fr)}.book img{max-width:240px}}
+</style>
+</head>
+<body>
+<a class="skip" href="#labs">Skip to the labs</a>
+<nav class="nav" aria-label="Metrology menu"><div class="in">
+  <a class="menu-link" href="../" title="Back to the main menu" aria-label="Back to the main menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg></a>
+  <a class="home" href="#top"><span class="full">EE in metrology!</span><span class="short">EE!</span></a>
+  <button class="snd" id="snd" aria-pressed="false" title="Sound effects"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3z" fill="currentColor"/><path class="w" d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg><span>Sound off</span></button>
+</div></nav>
+
+<header class="band cover" id="top">
+<div class="w">
+  <div class="masthead"><span class="issue">The series</span><span class="price">Three labs and a book</span></div>
+  <div class="hub-hero">
+    <div>
+      <h1>Electrical engineering in metrology!</h1>
+      <div class="subtitle">From the ground floor to the deep end</div>
+      <p class="lead">How do we know a laser puts out 1.000 mW, a meter reads a true 10 V, or a radar hears what it should? Each lab answers with comic strips, hands-on instruments and badges, and explains every idea four ways, so a mechanical engineer and a physicist can read the same page.</p>
+    </div>
+    <div class="who" aria-label="Who each floor is for">
+      <div><span class="lv-f" style="background:var(--fl1)">G</span><span><b>Ground floor:</b> mechanical, civil, chemical or just curious. Analogies first.</span></div>
+      <div><span class="lv-f" style="background:var(--fl2)">B</span><span><b>Bench:</b> PMEL and calibration technicians. How it is done and what bites.</span></div>
+      <div><span class="lv-f" style="background:var(--fl3)">E</span><span><b>Engineer:</b> a bachelor's in electrical engineering. Equations and budgets.</span></div>
+      <div><span class="lv-f" style="background:var(--fl4)">D</span><span><b>Deep end:</b> graduate and post-master's level. Quantum standards and research.</span></div>
+    </div>
+  </div>
+  <h3 style="margin-top:30px">Choose your floor first</h3>
+  <p>Every lab remembers it, and you can change it any time with the elevator button in the top bar or the <kbd style="font:500 13px var(--mono);border:2px solid var(--ink);border-radius:5px;padding:1px 6px">L</kbd> key.</p>
+  <div class="floor-pick">
+    <button data-setlv="1" class="lvb1"><span class="lv-f">G</span><b>Ground floor</b><small>No background needed.</small></button>
+    <button data-setlv="2" class="lvb2"><span class="lv-f">B</span><b>Bench</b><small>For calibration technicians.</small></button>
+    <button data-setlv="3" class="lvb3"><span class="lv-f">E</span><b>Engineer</b><small>For electrical engineers.</small></button>
+    <button data-setlv="4" class="lvb4"><span class="lv-f">D</span><b>Deep end</b><small>For graduate-level readers.</small></button>
+  </div>
+</div>
+</header>
+
+<section class="band pan" id="labs">
+<div class="w">
+  <div class="kicker">Pick an issue</div>
+  <h2>Three labs</h2>
+  <div class="labs">
+    <a class="lab eo" href="../eo-metrology/" data-key="eo-metrology-v1" data-total="12">
+      <div class="mast"><span>Issue #1</span><span>Lasers</span></div>
+      <svg class="art" viewBox="0 0 300 150" aria-hidden="true">
+        <rect width="300" height="150" fill="#fff1f1"/>
+        <g fill="#e8112d" opacity=".16"><circle cx="30" cy="20" r="3"/><circle cx="50" cy="20" r="3"/><circle cx="70" cy="20" r="3"/><circle cx="250" cy="130" r="3"/><circle cx="270" cy="130" r="3"/></g>
+        <rect x="16" y="66" width="70" height="34" rx="8" fill="#c9ced6" stroke="#000" stroke-width="3"/><rect x="84" y="74" width="12" height="18" fill="#3a3f47" stroke="#000" stroke-width="2.5"/>
+        <path d="M96 83H220" stroke="#e8112d" stroke-width="6" stroke-linecap="round"/><path d="M96 83H220" stroke="#ff9aa4" stroke-width="2"/>
+        <rect x="200" y="96" width="78" height="34" fill="#d8dee6" stroke="#000" stroke-width="3"/><polygon points="200,96 214,84 292,84 278,96" fill="#f3f5f8" stroke="#000" stroke-width="3"/>
+        <path d="M222 70l14-26M238 74l20-20" stroke="#ffd400" stroke-width="5" stroke-linecap="round"/>
+      </svg>
+      <div class="body">
+        <span class="t">Electro-optics</span>
+        <span class="z">Walk one inch and one mile back to the SI.</span>
+        <ul><li>Read gauge-block fringes and hear a beat note</li><li>Time a rangefinder shot by hand</li><li>Be the servo in an optical radiometer</li></ul>
+        <div class="foot"><span class="go">Open</span><span class="badges"><i><b></b></i><span class="cnt"></span></span></div>
+      </div>
+    </a>
+    <a class="lab dc" href="../dclf-metrology/" data-key="ee-dclf-v1" data-total="10">
+      <div class="mast"><span>Issue #2</span><span>Lightning</span></div>
+      <svg class="art" viewBox="0 0 300 150" aria-hidden="true">
+        <rect width="300" height="150" fill="#1b1240"/>
+        <ellipse cx="150" cy="36" rx="46" ry="12" fill="#c9ced6" stroke="#000" stroke-width="3"/><rect x="134" y="46" width="32" height="90" fill="#b97a3c" stroke="#000" stroke-width="3"/>
+        <path d="M134 60h32M134 72h32M134 84h32M134 96h32M134 108h32M134 120h32" stroke="#7a4a1d" stroke-width="2"/>
+        <path d="M196 34l22 -8l-6 14l26 -6l-8 14l30 -4" fill="none" stroke="#7cf3ff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M104 34l-22 -10l4 14l-26 -4l8 12l-34 2" fill="none" stroke="#7cf3ff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M62 70 46 104h16l-12 30 30-42H64l12-22z" fill="#ffe14d" stroke="#000" stroke-width="3" stroke-linejoin="round"/>
+      </svg>
+      <div class="body">
+        <span class="t">Volts, amps and ohms</span>
+        <span class="z">DC and low frequency, from Ohm's law to the quantum Hall effect.</span>
+        <ul><li>Blow a fuse and see Ohm's law as plumbing</li><li>Null a Wheatstone bridge by hand</li><li>Hunt thermal-EMF gremlins and tune a Tesla coil</li></ul>
+        <div class="foot"><span class="go">Open</span><span class="badges"><i><b></b></i><span class="cnt"></span></span></div>
+      </div>
+    </a>
+    <a class="lab rf" href="../rf-metrology/" data-key="ee-rf-v1" data-total="8">
+      <div class="mast"><span>Issue #3</span><span>Deep-space radar</span></div>
+      <svg class="art" viewBox="0 0 300 150" aria-hidden="true">
+        <rect width="300" height="150" fill="#060b1f"/>
+        <g fill="#cfe3ff"><circle cx="30" cy="22" r="1.5"/><circle cx="90" cy="40" r="1.2"/><circle cx="260" cy="18" r="1.6"/><circle cx="210" cy="60" r="1.1"/><circle cx="150" cy="14" r="1.3"/></g>
+        <circle cx="236" cy="96" r="44" fill="#021008" stroke="#000" stroke-width="3"/><circle cx="236" cy="96" r="30" fill="none" stroke="rgba(120,255,170,.4)"/><path d="M236 96l36-26" stroke="#9dffc4" stroke-width="3"/><circle cx="256" cy="80" r="4" fill="#9dffc4"/>
+        <path d="M24 74q36 64 72 0z" fill="#e8eef5" stroke="#000" stroke-width="3"/><path d="M60 112v24M44 138h32" stroke="#e8eef5" stroke-width="5"/>
+        <path d="M100 50q14-12 28 0M106 36q22-20 44 0" fill="none" stroke="#5ad1ff" stroke-width="3"/>
+      </svg>
+      <div class="body">
+        <span class="t">Signals from deep space</span>
+        <span class="z">RF and microwave: echoes, power and the faintest signals.</span>
+        <ul><li>Fly a probe across the Smith chart</li><li>Calibrate a network analyzer with three standards</li><li>Close a link to a probe 150 AU away</li></ul>
+        <div class="foot"><span class="go">Open</span><span class="badges"><i><b></b></i><span class="cnt"></span></span></div>
+      </div>
+    </a>
+  </div>
+</div>
+</section>
+
+<section class="band" id="book">
+<div class="w">
+  <div class="kicker">And the book</div>
+  <div class="book">
+    <a href="book/How_We_Know_How_Much.pdf" aria-label="Open the book How We Know How Much (PDF)"><img src="book/cover.jpg" width="612" height="792" alt="Cover of How We Know How Much: a telescope dome at night firing laser guide stars into a starry sky."></a>
+    <div>
+      <h3>How We Know How Much</h3>
+      <p class="lead" style="margin-bottom:10px">A metrologist's guide to the SI units, the defining constants and the customary units.</p>
+      <p>Every SI unit gets its own chapter: where the name comes from, the definition, the history of its standards, how labs realize it today and how it reaches you, with worked exercises. 236 pages with the cover, 136 cited sources, and clickable links throughout.</p>
+      <div class="row"><a class="btn big pri" href="book/How_We_Know_How_Much.pdf">Read the PDF</a><a class="btn" href="book/How_We_Know_How_Much.pdf" download>Download (14 MB)</a></div>
+    </div>
+  </div>
+</div>
+</section>
+
+<section class="band pan" id="how">
+<div class="w">
+  <div class="kicker">How the labs work</div>
+  <div class="tips">
+    <div><b>Floors</b>Blocks at or below your floor are open. Higher floors wait behind elevator doors you can open one at a time.</div>
+    <div><b>Badges</b>Each lab has hands-on goals. Earn them all; the meter in the top bar shows how many.</div>
+    <div><b>Sound</b>Off by default. Turn it on in the top bar for synthesized sound effects. The setting carries across labs.</div>
+    <div><b>Shortcuts</b>C opens the contents, [ and ] flip chapters, L changes your floor, Esc closes.</div>
+  </div>
+</div>
+</section>
+
+<footer class="band">
+<div class="w">
+  <p class="note"><a href="../">Main menu</a> · <a href="../portfolio/">Portfolio</a> · Study aids built from published sources. Badge progress is kept only in this browser.</p>
+</div>
+</footer>
+
+<script src="../kit/core.js"></script>
+<script src="../kit/fx.js"></script>
+<script src="../kit/levels.js"></script>
+<script>
+{
+  document.querySelectorAll('.lab').forEach((a) => {
+    const total = +a.dataset.total, got = Object.keys(EO.peek(a.dataset.key).done || {}).length;
+    a.querySelector('.badges b').style.width = Math.min(100, (100 * got) / total) + '%';
+    a.querySelector('.cnt').textContent = got + ' of ' + total + ' badges';
+    a.addEventListener('click', (e) => {
+      if (e.ctrlKey || e.metaKey || e.shiftKey || e.button !== 0) return;
+      e.preventDefault();
+      EO.hit(a.classList.contains('eo') ? 'ZAP!' : a.classList.contains('dc') ? 'KRAKOOM!' : 'PING!', e.clientX || e.clientY ? e : a, a.classList.contains('rf') ? 'ping' : 'zap', { size: 44, c: a.classList.contains('eo') ? 'red' : 'blue' });
+      setTimeout(() => { location.href = a.href; }, EO.reduced() ? 0 : 360);
+    });
+  });
+}
+</script>
+</body>
+</html>

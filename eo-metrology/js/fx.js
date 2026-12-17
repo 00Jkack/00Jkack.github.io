@@ -38,7 +38,7 @@
   };
 
   // ---------- synthesized sound ----------
-  const A = { on: !!EO.get('sound', false), ctx: null, out: null };
+  const A = { on: !!EO.sget('sound', false), ctx: null, out: null };
   EO.audioCtx = () => {
     if (!A.ctx) {
       const C = window.AudioContext || window.webkitAudioContext;
@@ -123,7 +123,7 @@
   };
   if (sb) sb.addEventListener('click', () => {
     A.on = !A.on;
-    EO.set('sound', A.on);
+    EO.sset('sound', A.on);
     paintSnd();
     if (A.on) { EO.audioCtx(); SOUNDS.ding(); EO.sfx('DING!', sb, { size: 28, dy: 40 }); }
   });

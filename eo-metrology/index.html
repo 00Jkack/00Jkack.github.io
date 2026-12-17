@@ -10,12 +10,14 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Comic+Neue:wght@400;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="../kit/ladder.css">
 </head>
 <body>
 <a class="skip" href="#case">Skip to the labs</a>
 
 <nav class="nav" aria-label="Issue navigation">
   <div class="in">
+    <a class="menu-link" href="../metrology/" title="Back to the metrology menu" aria-label="Back to the metrology menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg></a>
     <a class="home" href="#top" aria-label="Back to the cover"><span class="full">EO metrology!</span><span class="short">EO!</span></a>
     <div class="chap">
       <button class="arrow" id="nav-prev" aria-label="Previous chapter"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5 8 12l7 7"/></svg></button>
@@ -34,11 +36,11 @@
   <div class="toc-in">
     <div class="toc-head">
       <h2 id="toc-h">In this issue</h2>
-      <div class="row"><button class="btn" data-go="-1">Back to the cover</button><button class="btn pri" id="toc-x" data-close>Close</button></div>
+      <div class="row"><a class="btn" href="../metrology/">Metrology menu</a><button class="btn" data-go="-1">Back to the cover</button><button class="btn pri" id="toc-x" data-close>Close</button></div>
     </div>
     <div class="toc-next" id="toc-next"></div>
     <div id="toc-body"></div>
-    <p class="tip">Shortcuts: press <kbd>C</kbd> for contents, <kbd>[</kbd> and <kbd>]</kbd> to flip chapters, <kbd>Esc</kbd> to close.</p>
+    <p class="tip">Shortcuts: press <kbd>C</kbd> for contents, <kbd>[</kbd> and <kbd>]</kbd> to flip chapters, <kbd>L</kbd> to change your level, <kbd>Esc</kbd> to close.</p>
   </div>
 </div>
 <div class="toast" id="toast" role="status" hidden></div>
@@ -89,6 +91,7 @@
 <div class="w">
   <div class="kicker">The mile view</div>
   <h2>A calibration result is a value, an uncertainty and a chain</h2>
+  <div class="lv" data-lv="1" data-t="why trust a measurement"><p>When a gas pump says 10 gallons, why believe it? Because someone checked that pump against a better measure, which was checked against a better one, all the way up to the definitions of the units. A calibration result writes that down: the value, how sure we are (the uncertainty), and the chain of checks behind it. <b>Intrinsic</b> standards sit at the top because nature sets their value, the way pure ice and water in a sealed cell always settle at exactly the same temperature.</p></div>
   <div class="two">
     <div>
       <p class="lead">Without the unbroken chain of comparisons back to the SI definition, a number is just an opinion. The chain is what every calibration lab is chartered to keep.</p>
@@ -119,6 +122,7 @@
   <h3 style="margin-top:36px">The seven exact constants, and two that follow from them</h3>
   <p>Since 20 May 2019 these values are exact by definition. Everything in this site traces to them.</p>
   <div class="consts" id="consts"></div>
+  <div class="lv" data-lv="4" data-t="the 2019 SI and how it is realized"><p>Since 2019 each unit is defined by fixing a constant, and a <i>mise en pratique</i> describes how to realize it. Realizations need not be unique: the kilogram can be realized with a Kibble balance or by counting atoms in a silicon sphere. Key comparisons under the CIPM Mutual Recognition Arrangement establish equivalence between national realizations, and the calibration and measurement capabilities listed in the BIPM key comparison database are what "traceable to the SI" finally rests on.</p></div>
 </div>
 </section>
 
@@ -127,6 +131,7 @@
 <div class="w">
   <div class="kicker">The intrinsic toolbox</div>
   <h2>In electro-optics, light becomes electricity or time</h2>
+  <div class="lv" data-lv="1" data-t="turning light into something measurable"><p>Light is hard to grab, so metrologists turn it into things that are easy to measure precisely: heat, electric current or time. A laser's power becomes the heat it makes, its wavelength becomes a count of interference stripes, and a rangefinder's distance becomes a time. Each of those ends at a constant of nature.</p></div>
   <div class="two even" style="margin-bottom:22px">
     <p class="lead" style="margin:0">That is why an electrical engineer can own this field. Optical power is measured as electrical power, range is measured as time, and infrared temperature rests on metal freezing points plus Planck's law.</p>
     <ul class="rules" style="margin:0">
@@ -137,6 +142,7 @@
     </ul>
   </div>
   <div class="grid-auto" id="tools"></div>
+  <div class="lv" data-lv="4" data-t="counting photons"><p>At the single-photon level the watt meets counting statistics. Correlated photon pairs from spontaneous parametric down-conversion can calibrate a detector's efficiency without any reference detector (the Klyshko method), and single-photon sources are being developed toward a candela realized by counting photons rather than comparing powers.</p></div>
 </div>
 </section>
 
@@ -172,6 +178,8 @@
 <div class="w">
   <div class="kicker">The inch view</div>
   <h2>One inch: from the SI to a gauge block</h2>
+  <div class="lv" data-lv="1" data-t="rulers made of light"><p>A gauge block is a steel block made to an exact length, used to check micrometers and calipers. To know its length to millionths of an inch, labs measure it with light: laser light reflecting off the block makes a striped pattern, and each stripe is half a wavelength, about a third of a millionth of a metre. Counting stripes is counting tiny, perfectly known steps. Temperature matters because steel grows when it warms, even from your hand.</p></div>
+  <div class="lv" data-lv="2" data-t="handling gauge blocks"><p>Wear gloves or use tongs, clean blocks with a lint-free wipe and solvent before wringing, check faces for burrs with an optical flat, and let blocks soak on the bench before measuring; long blocks can need hours. Record the block and air temperature at the time of the measurement, not before it.</p></div>
   <p class="lead">Trace a 1 in gauge block, 25.4 mm exactly, back to the metre. Every step has an instrument you can run.</p>
 
   <div class="step">
@@ -319,6 +327,7 @@
     </div>
     <div class="panel red-ctl"><h4>Chain from master to micrometer</h4><div id="chain-inch"></div></div>
   </div>
+  <div class="lv" data-lv="4" data-t="beyond the gauge block"><p>Gauge-block interferometers now use phase shifting and several wavelengths at once to read fringe fractions to nanometres, and refractometers measure the air index directly instead of computing it. Optical frequency combs link optical frequencies directly to the cesium second, so a length can be traced to a frequency without an iodine laser in the chain.</p></div>
 </div>
 </section>
 
@@ -327,6 +336,8 @@
 <div class="w">
   <div class="kicker">The mile view, made literal</div>
   <h2>One mile: from the SI to a laser rangefinder</h2>
+  <div class="lv" data-lv="1" data-t="a stopwatch for light"><p>A laser rangefinder fires a short flash and times how long the echo takes to come back. Light travels about 30 cm every nanosecond, so the whole job is very precise timekeeping. Checking one means either shooting at targets placed at known distances or feeding it a fake echo with a known delay.</p></div>
+  <div class="lv" data-lv="2" data-t="testing on the range simulator"><p>Check several simulated ranges at several return strengths, verify the simulator's delay against a counter referenced to a good timebase, and record the internal zero offset. Mind laser safety: rangefinder and designator lasers can injure eyes, so use the right eyewear and beam stops.</p></div>
   <p class="lead">The international mile is 1609.344 m exactly. No mile-long artifact exists: the distance is a time measurement.</p>
 
   <div class="step">
@@ -452,6 +463,7 @@
     </div>
     <div class="panel blue-ctl"><h4>Uncertainty budget, rangefinder at 1 mile on a simulator</h4><div id="bud-mile"></div></div>
   </div>
+  <div class="lv" data-lv="4" data-t="timing light at the extremes"><p>The same physics drives lunar laser ranging, which measures the 384,000 km to the Moon to millimetre-to-centimetre precision, and time-of-flight lidar. Photon-counting receivers with picosecond timing and time-correlated single-photon counting push range resolution far below what a nanosecond trigger allows.</p></div>
 </div>
 </section>
 
@@ -460,6 +472,8 @@
 <div class="w">
   <div class="kicker">Optical power</div>
   <h2>Turn light into watts you can trust</h2>
+  <div class="lv" data-lv="1" data-t="weighing light with heat"><p>How do you measure the power of a laser beam? Shine it into a little black cup and see how much it warms. Then block the light and use an electric heater to make exactly the same warmth. Electrical power is easy to measure very precisely, so now you know the light's power too.</p></div>
+  <div class="lv" data-lv="2" data-t="laser power meters at the bench"><p>Thermopile and photodiode power meters are calibrated against a transfer standard at specific wavelengths. Use the calibration factor for your wavelength, let thermal sensors stabilize, zero with the beam blocked, keep the beam inside the aperture and below the damage threshold, and watch for stray light.</p></div>
   <div class="two">
     <div>
       <p class="lead">Light heats a blackened cavity. A shutter then blocks the beam, and an electrical heater supplies whatever power holds the cavity at the same temperature. That electrical power equals the optical power.</p>
@@ -505,6 +519,7 @@
       </div>
     </div>
   </div>
+  <div class="lv" data-lv="4" data-t="cryogenic radiometry and radiation pressure"><p>Cryogenic radiometers run near liquid-helium temperature, where the cavity's heat capacity is tiny and the difference between optical and electrical heating nearly vanishes. At high power, laser beams can also be weighed by their radiation pressure: a 1 kW beam pushes on a perfect mirror at normal incidence with about 6.7 µN, giving a power standard traceable to the kilogram.</p></div>
 </div>
 </section>
 
@@ -513,6 +528,7 @@
 <div class="w">
   <div class="kicker">Infrared radiance temperature</div>
   <h2>Metal freezing points plus Planck's law</h2>
+  <div class="lv" data-lv="1" data-t="everything glows"><p>Everything glows with light that depends on its temperature. Hot metal glows red, the Sun glows white, and you glow too, in infrared that eyes cannot see but a thermal camera can. If you know exactly how hot an object is, physics tells you exactly how brightly it glows, so a cavity at a known temperature becomes a source of known brightness.</p></div>
   <div class="two wide">
     <div>
       <p class="lead">A pure metal freezes at one temperature, set by nature. Put that metal around a blackbody cavity and you have a source whose radiance Planck's law gives exactly.</p>
@@ -541,6 +557,7 @@
       <p class="sans small" id="pl-dtmsg"></p>
     </div>
   </div>
+  <div class="lv" data-lv="4" data-t="temperature after 2019"><p>Since 2019 the kelvin is defined by fixing <i>k</i>, so thermodynamic temperature can be measured directly with primary thermometers: acoustic gas, Johnson noise and radiometric. Above the silver point ITS-90 uses Planck ratios, and metal-carbon eutectic fixed points such as cobalt-carbon, platinum-carbon and rhenium-carbon extend reproducible references to about 2500 °C.</p></div>
 </div>
 </section>
 
@@ -549,6 +566,7 @@
 <div class="w">
   <div class="kicker">Light as the eye sees it</div>
   <h2>683 lumens per watt at 540 THz, and why night vision cares</h2>
+  <div class="lv" data-lv="1" data-t="light as people see it"><p>Your eye is most sensitive to green-yellow light and nearly blind to deep red and violet. Photometry measures light the way an average human eye would rate it, so two lamps using the same watts can look very different in brightness. Night-vision goggles see mostly red and near-infrared light, which is why cockpit lights have to be chosen so carefully.</p></div>
   <div class="two">
     <div>
       <p class="lead">The candela is fixed by K<sub>cd</sub> = 683 lm/W for monochromatic light at 540 × 10¹² Hz (555.016 nm in air, near the peak of the eye's daytime response). Every photometer is a filtered detector traced back to the radiometer.</p>
@@ -571,6 +589,7 @@
       </div>
     </div>
   </div>
+  <div class="lv" data-lv="4" data-t="night vision and the photon candela"><p>V(λ) describes daylight (photopic) vision. At night the rods follow V′(λ), peaking near 507 nm with a maximum efficacy of about 1700 lm/W, and the twilight (mesopic) range between them needs blended functions such as the CIE 191 system. Photometry is moving toward detector-based and photon-counting realizations of the candela.</p></div>
 </div>
 </section>
 
@@ -579,6 +598,7 @@
 <div class="w">
   <div class="kicker">Electrical units rest on quantum effects</div>
   <h2>A voltage set by a frequency, a resistance set by h and e</h2>
+  <div class="lv" data-lv="1" data-t="standards nature cannot get wrong"><p>Some effects in physics produce voltages or resistances that depend only on fundamental constants, like a ruler that is identical in every lab in the world. Cool a special chip close to absolute zero, shine microwaves on it, and it produces a voltage set only by the microwave frequency. That is how the world's volt is kept.</p></div>
   <div class="two even">
     <div class="panel">
       <h4>Josephson junction under microwaves</h4>
@@ -609,6 +629,7 @@
       </div>
     </div>
   </div>
+  <div class="lv" data-lv="4" data-t="from quantum volts to the kilogram"><p>With <i>h</i> and <i>e</i> fixed, the Josephson and quantum Hall effects give the volt and ohm exactly, and a Kibble balance carries them to mass: mechanical power <i>m g v</i> is balanced against electrical power <i>U I</i> measured with those quantum standards, giving the kilogram from <i>h</i>. For the whole DC story, ride over to the <a href="../dclf-metrology/#volt">DC/LF lab</a>.</p></div>
 </div>
 </section>
 
@@ -617,6 +638,7 @@
 <div class="w">
   <div class="kicker">Angle</div>
   <h2>A full circle is exactly 360°, and that calibrates the polygon</h2>
+  <div class="lv" data-lv="1" data-t="a circle always adds up"><p>However you cut up a circle, the pieces add up to exactly 360°. That simple fact lets a lab check an angle standard without any better angle standard: measure each piece against the same reference, and the errors must sum to zero.</p></div>
   <div class="two">
     <div>
       <p class="lead">Boresights and collimators trace to angle, and angle has a free intrinsic check: the faces of a polygon must add up to a full circle.</p>
@@ -638,6 +660,7 @@
       <div class="legend"><span><i style="background:var(--mut)"></i>Raw reading (includes unknown reference error)</span><span><i style="background:var(--red)"></i>After closure</span><span><i style="background:var(--ink);height:2px"></i>True error</span></div>
     </div>
   </div>
+  <div class="lv" data-lv="4" data-t="cross-calibrating angle"><p>Indexing tables and rotary encoders are calibrated against each other with cross-calibration and equal-division averaging methods that separate the errors of two devices using closure alone. The best national angle comparators reach hundredths of an arc-second or better.</p></div>
 </div>
 </section>
 
@@ -646,6 +669,8 @@
 <div class="w">
   <div class="kicker">Decision risk</div>
   <h2>TUR, false accepts and the 2 % rule</h2>
+  <div class="lv" data-lv="1" data-t="decisions under doubt"><p>Every calibration ends with a yes or a no: is this tool good enough to use? Because no measurement is perfect, a few of those answers will be wrong. A good lab knows how often, and keeps the dangerous mistake, passing a bad tool, rare.</p></div>
+  <div class="lv" data-lv="2" data-t="decision rules at the bench"><p>Follow the procedure's tolerance and decision rule; a reading inside the guard band is not a pass. Record the as-found data before any adjustment, because it feeds the reliability (EOPR) statistics that set calibration intervals.</p></div>
   <div class="two wide">
     <div>
       <p class="lead">A calibration ends in a decision: in tolerance or not. Measurement uncertainty means some decisions are wrong.</p>
@@ -675,6 +700,7 @@
       <div class="legend"><span><i style="background:var(--red)"></i>PFA vs TUR, no guard band</span><span><i class="dash" style="color:var(--ink)"></i>With your guard band</span></div>
     </div>
   </div>
+  <div class="lv" data-lv="4" data-t="specific and global risk"><p>JCGM 106 treats conformity decisions as probabilities: the specific risk for one item given its reading, and the global risk averaged over many items, which is the false-accept probability in Z540.3. With a prior from EOPR data and a measurement model, guard bands can be tuned to the cost of each kind of mistake, and Monte Carlo methods (JCGM 101) handle non-normal cases.</p></div>
 </div>
 </section>
 
@@ -807,6 +833,7 @@
 <script src="js/core.js"></script>
 <script src="js/fx.js"></script>
 <script src="js/nav.js"></script>
+<script src="../kit/levels.js"></script>
 <script src="js/big.js"></script>
 <script src="js/case.js"></script>
 <script src="js/inch.js"></script>

@@ -62,6 +62,13 @@
   try { state = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { state = {}; }
   EO.get = (k, d) => (state[k] === undefined ? d : state[k]);
   EO.set = (k, v) => { state[k] = v; try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { /* storage unavailable */ } };
+  const SKEY = 'ee-site-v1';
+  let shared = {};
+  try { shared = JSON.parse(localStorage.getItem(SKEY)) || {}; } catch (e) { shared = {}; }
+  EO.sget = (k, d) => (shared[k] === undefined ? d : shared[k]);
+  EO.sset = (k, v) => { shared[k] = v; try { localStorage.setItem(SKEY, JSON.stringify(shared)); } catch (e) { /* storage unavailable */ } };
+  // read another lab's saved progress (for the hub's badge counts)
+  EO.peek = (key) => { try { return JSON.parse(localStorage.getItem(key)) || {}; } catch (e) { return {}; } };
   EO.done = (id) => {
     const d = EO.get('done', {});
     if (!d[id]) { d[id] = Date.now(); EO.set('done', d); }

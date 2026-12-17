@@ -1,0 +1,34 @@
+/* VOICE   deep-space radar comic: calm control-room night, then a burst of BLEEPs whenever a signal lands
+   IDEA    a mission control radar room: sweeping scopes, star maps, dishes listening to probes beyond the planets
+   PICTURE a radar scope on the cover, the Smith chart drawn as a star map, a link budget with a probe and a dish
+   COLOUR  deep navy space, radar cyan for signals, signal yellow for action, alarm pink-red for echoes; one night palette in both themes
+   TYPE    the kit's Bangers, Comic Neue and IBM Plex Mono
+   LAYOUT  the kit's chapters: level ladder on the left, instrument panels on the right, stacked under 900px */
+:root,:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark;
+--paper:#060b1f;--bg:#060b1f;--ink:#e8f1ff;--shadow:#000;--mut:#a9b8d8;--rule:#25345f;--pan:#0f1838;--pan2:#18244f;
+--yellow:#ffd84d;--red:#ff5a6e;--blue:#5ad1ff;--ochre:#ffa04d;--cyan:#5ad1ff;--good:#5dffb0;--bad:#ff7a8c;--dot:rgba(90,209,255,.07)}
+body{background:#060b1f}
+.band.space{background-color:#050919;background-image:radial-gradient(1.2px 1.2px at 12% 18%,#fff,transparent),radial-gradient(1px 1px at 72% 34%,#cfe3ff,transparent),radial-gradient(1.4px 1.4px at 38% 76%,#fff,transparent),radial-gradient(1px 1px at 88% 82%,#fff,transparent),radial-gradient(1px 1px at 55% 12%,#9fd8ff,transparent),radial-gradient(1.2px 1.2px at 22% 58%,#fff,transparent),radial-gradient(1px 1px at 64% 64%,#fff,transparent);background-size:340px 300px}
+.band.nebula{background-color:#0a1030;background-image:radial-gradient(ellipse at 85% 20%,rgba(122,60,255,.18),transparent 55%),radial-gradient(ellipse at 10% 90%,rgba(90,209,255,.12),transparent 50%)}
+.band.cover.space{border-top:0}
+h2{text-shadow:3px 3px 0 #2a5bd7}
+.kicker{background:#ffd84d}
+.radar-wrap{position:relative;height:400px;border:4px solid #000;border-radius:50% / 8%;box-shadow:9px 9px 0 #000;background:#021008;overflow:hidden;cursor:pointer;border-radius:10px}
+.radar-wrap canvas{position:absolute;inset:0;width:100%;height:100%}
+.radar-hint{position:absolute;right:10px;bottom:10px;font:18px/1 var(--display);letter-spacing:.07em;background:#ffd84d;color:#111;border:2.5px solid #000;padding:6px 10px 4px;transform:rotate(-3deg);pointer-events:none}
+.pick-h{margin-top:34px}
+.radar-ctl input[type=range]::-webkit-slider-thumb{background:#5ad1ff}
+.radar-ctl input[type=range]::-moz-range-thumb{background:#5ad1ff}
+.ladderbar{position:relative;height:300px;border:3px solid #000;border-radius:8px;background:linear-gradient(#0b1a3d,#050919);overflow:hidden;margin-bottom:10px}
+.ladderbar .rung{position:absolute;left:0;right:0;height:0;border-top:1px dashed rgba(169,184,216,.35);font:700 13px var(--body);color:var(--mut)}
+.ladderbar .rung span{position:absolute;left:8px;top:-9px;background:#0b1a3d;padding:0 4px}
+.ladderbar .rung b{position:absolute;right:8px;top:-9px;font:500 12px var(--mono);color:#cfe3ff;background:#0b1a3d;padding:0 4px}
+.ladderbar .ship{position:absolute;left:50%;width:34px;height:34px;transform:translate(-50%,-50%);transition:top .15s}
+.targets{display:flex;flex-wrap:wrap;gap:8px}
+.targets span{font:16px/1 var(--display);letter-spacing:.05em;padding:7px 11px 5px;border:2.5px solid #000;border-radius:999px;background:var(--pan2);color:var(--ink)}
+.targets span.hit{background:#5dffb0;color:#111}
+.smith-wrap{position:relative;aspect-ratio:1/1;width:100%;max-width:440px;margin:0 auto 6px;touch-action:none;cursor:crosshair;border-radius:50%}
+.smith-wrap:focus-visible{outline:3px dashed #ffd84d;outline-offset:6px}
+.smith-wrap svg{position:absolute;inset:0;width:100%;height:100%}
+.fig text.big{font:22px var(--display);letter-spacing:.04em;fill:var(--ink)}
+@media(max-width:900px){.radar-wrap{height:300px}.ladderbar{height:260px}}

@@ -1,0 +1,32 @@
+/* VOICE   electrifying: a storm-night comic where every instrument crackles
+   IDEA    Tesla's laboratory at night: lightning bolts, sparks and glowing meters, with Ben-Day dots in electric cyan
+   PICTURE a Tesla coil on the cover that throws arcs, then circuits, a bridge and a galvanometer drawn in heavy ink
+   COLOUR  storm indigo ground, lightning yellow for action, electric cyan for current, arc pink for danger; one night palette in both themes
+   TYPE    the kit's Bangers, Comic Neue and IBM Plex Mono
+   LAYOUT  the kit's chapters: level ladder on the left, instrument panels on the right, stacked under 900px */
+:root,:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark;
+--paper:#130d27;--bg:#130d27;--ink:#f3efff;--shadow:#000;--mut:#bfb5de;--rule:#3d326b;--pan:#1e1740;--pan2:#2c2459;
+--yellow:#ffe14d;--red:#ff5d8f;--blue:#6fe6ff;--ochre:#ffa94d;--cyan:#6fe6ff;--good:#5dff9a;--bad:#ff7a96;--dot:rgba(111,230,255,.07)}
+body{background:#130d27}
+.band.storm{background-color:#160f2e;background-image:radial-gradient(rgba(255,225,77,.07) 1.2px,transparent 1.7px);background-size:11px 11px}
+.band.storm2{background-color:#1a1236}
+.band.volt{background-color:color-mix(in oklab,#ffe14d 9%,#130d27)}
+.band.cover.storm{border-top:0;background-image:radial-gradient(circle at 78% 34%,rgba(111,230,255,.22),transparent 42%),repeating-conic-gradient(from 0deg at 78% 34%,#1d1540 0deg 5deg,#150f2d 5deg 10deg)}
+h2{text-shadow:3px 3px 0 #7a3cff}
+.kicker{background:#ffe14d}
+.step .sn,.band .step .sn{background:#7a3cff}
+.tesla-wrap{position:relative;height:400px;border:4px solid #000;border-radius:8px;box-shadow:9px 9px 0 #000;background:#07051a;overflow:hidden;cursor:pointer}
+.tesla-wrap canvas{position:absolute;inset:0;width:100%;height:100%}
+.tesla-hint{position:absolute;right:10px;bottom:10px;font:18px/1 var(--display);letter-spacing:.07em;background:#ffe14d;color:#111;border:2.5px solid #000;padding:6px 10px 4px;transform:rotate(-3deg);pointer-events:none}
+.pick-h{margin-top:34px}
+.volt-ctl input[type=range]::-webkit-slider-thumb{background:#ffe14d}
+.volt-ctl input[type=range]::-moz-range-thumb{background:#ffe14d}
+.decades{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:12px 0}
+.dec{display:grid;grid-template-rows:auto auto auto;gap:4px;justify-items:center;background:#0c0820;border:3px solid #000;border-radius:8px;padding:6px 4px;box-shadow:3px 3px 0 #000}
+.dec .dg{font:500 26px/1 var(--mono);color:#ffe14d;text-shadow:0 0 8px rgba(255,225,77,.6)}
+.dec small{font:700 11px var(--body);color:var(--mut)}
+.dec button{all:unset;cursor:pointer;width:34px;height:26px;display:grid;place-items:center;background:#2c2459;border:2px solid #000;border-radius:5px;color:#fff;font:16px/1 var(--display)}
+.dec button:hover{background:#3d326b}
+.dec button:focus-visible{outline:2px dashed #6fe6ff}
+.fig text.big{font:22px var(--display);letter-spacing:.04em;fill:var(--ink)}
+@media(max-width:900px){.tesla-wrap{height:300px}}
