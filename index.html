@@ -44,6 +44,15 @@ body{background:#111014;color:#f3efe4;overflow-x:clip}
 .cover.sel .ptr{opacity:1;transform:none}
 .c-port .c-title{color:#111}
 .c-met .c-mast{background:#1f1240}
+.extra{width:min(1000px,100%);display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:6px 18px;align-items:center;text-decoration:none;color:#111;background:#ffe7a3;border:4px solid #000;border-radius:6px;box-shadow:8px 8px 0 #000;padding:12px 18px;margin:6px 0 4px;transition:transform .18s cubic-bezier(.2,1.3,.4,1),box-shadow .18s}
+.extra:focus-visible{outline:4px dashed #ffd400;outline-offset:6px}
+.extra.sel{box-shadow:8px 8px 0 #e8112d,0 0 0 4px #ffd400}
+.extra .x-tag{font:20px/1 var(--display);letter-spacing:.08em;background:#e8112d;color:#fff;border:3px solid #000;padding:7px 10px 4px;transform:rotate(-4deg)}
+.extra .x-title{display:block;font:clamp(26px,3vw,36px)/1 var(--display);letter-spacing:.04em}
+.extra .x-sub{display:block;font:700 15px/1.4 var(--body);color:#4a3b12}
+.extra .x-go{font:20px/1 var(--display);letter-spacing:.07em;background:#ffd400;border:3px solid #000;border-radius:999px;padding:8px 14px 5px;box-shadow:3px 3px 0 #000;white-space:nowrap}
+.extra.sel .x-go{background:#e8112d;color:#fff}
+@media(max-width:720px){.extra{grid-template-columns:minmax(0,1fr)}.extra .x-tag{justify-self:start}.extra .x-go{justify-self:start}}
 .press{font:20px/1 var(--display);letter-spacing:.08em;color:#ffd400;margin:12px 0 4px;text-align:center}
 .press .blink{animation:blink 1.1s steps(2,start) infinite}
 @keyframes blink{to{visibility:hidden}}
@@ -97,11 +106,17 @@ body{background:#111014;color:#f3efe4;overflow-x:clip}
       </svg>
       <div class="c-body">
         <span class="c-title">Electrical engineering in metrology</span>
-        <span class="c-sub">Lasers, lightning and radar: calibration from the ground floor up to the deep end, plus my book <i>How We Know How Much</i>.</span>
+        <span class="c-sub">Lasers, lightning, radar and the statistics of doubt: calibration from the ground floor up to the deep end, plus my book <i>How We Know How Much</i>.</span>
         <span class="c-go">Enter the labs</span>
       </div>
     </a>
   </nav>
+  <a class="extra" href="stats-metrology/">
+    <span class="x-tag">New!</span>
+    <span><span class="x-title">Odds &amp; errors: metrology statistics</span><span class="x-sub">Type A, Type B and an Auto-Budget that reads your data, plus two Excel workbooks to take home.</span></span>
+    <span class="x-go">Step right up</span>
+  </a>
+
   <p class="press"><span class="blink">Press Enter</span><span class="keys"> · arrow keys to choose</span></p>
   <footer class="ts-foot"><a href="John_Kochensparger_Resume.pdf">Resume (PDF)</a> · <a href="https://www.linkedin.com/in/JohnKochensparger" rel="noopener">LinkedIn</a> · <a href="mailto:00kochensparger@gmail.com">00kochensparger@gmail.com</a></footer>
 </main>
@@ -109,7 +124,7 @@ body{background:#111014;color:#f3efe4;overflow-x:clip}
 <script src="kit/fx.js"></script>
 <script>
 {
-  const covers = [...document.querySelectorAll('.cover')];
+  const covers = [...document.querySelectorAll('.cover, .extra')];
   let sel = 0;
   const paint = () => covers.forEach((c, i) => c.classList.toggle('sel', i === sel));
   const choose = (i) => { if (i === sel) return; sel = i; paint(); EO.snd('tick'); };
@@ -119,7 +134,7 @@ body{background:#111014;color:#f3efe4;overflow-x:clip}
     c.addEventListener('click', (e) => {
       if (e.ctrlKey || e.metaKey || e.shiftKey || e.button !== 0) return;
       e.preventDefault();
-      EO.hit(i ? 'KA-POW!' : 'POW!', e.clientX || e.clientY ? e : c, 'zap', { size: 50, c: 'red', spikes: 16 });
+      EO.hit(['POW!', 'KA-POW!', 'PLINK!'][i] || 'POW!', e.clientX || e.clientY ? e : c, 'zap', { size: 50, c: 'red', spikes: 16 });
       setTimeout(() => { location.href = c.href; }, EO.reduced() ? 0 : 380);
     });
     c.addEventListener('pointermove', (e) => {

@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="en" data-lab="stats">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Odds &amp; Errors: Metrology Statistics Lab</title>
+<meta name="description" content="An interactive comic lab on statistics and probability for metrology: Type A and Type B uncertainty, distributions, sensitivity coefficients, root-sum-square, Welch–Satterthwaite, ANOVA, and an automatic uncertainty budget built from your own data. Two Excel workbooks included.">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bangers&family=Comic+Neue:wght@400;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="../kit/ladder.css">
+<link rel="stylesheet" href="stats.css">
+</head>
+<body>
+<a class="skip" href="#case">Skip to the labs</a>
+<nav id="nav"></nav>
+
+<!-- ============ COVER ============ -->
+<header class="band cover carny" id="top">
+<div class="w">
+  <div class="masthead"><span class="issue">Issue #4</span><span class="price">Statistics and probability · Type A to Type B</span></div>
+  <div class="hero">
+    <div>
+      <h1>Odds &amp; errors!</h1>
+      <div class="subtitle">Step right up: the math of doubt, from dice to a budget that writes itself</div>
+      <p class="lead">Every calibration certificate ends in ± something. That ± is probability wearing a lab coat. Start with dice and a bean machine, build Type A and Type B from first principles, stack them into a budget, and finish with a machine that reads your raw data, pulls out every uncertainty the data can see, and leaves you only what it can't.</p>
+      <div class="row"><a class="btn big pri" href="#case">Crack the case</a><a class="btn big" href="#auto">Go straight to the Auto-Budget</a></div>
+    </div>
+    <div class="galton"><div class="marq"><span>The bean machine</span><span>PLINK!</span></div><canvas id="galton-cv" aria-label="A bean machine: balls bounce left or right off twelve rows of pegs and pile into a bell curve. Click to drop more balls."></canvas><span class="gstat" id="galton-stat"></span><span class="ghint">Click to drop balls</span></div>
+  </div>
+  <div class="tickets" aria-label="Take-home workbooks">
+    <a class="ticket" href="files/Uncertainty_Budget_Template.xlsx" download><span class="stub">Take home</span><b>Uncertainty Budget Template</b><small>Paste readings, get Type A automatically, add Type B, get U and the certificate line.</small><span class="dl">.xlsx · 77 KB</span></a>
+    <a class="ticket" href="files/Uncertainty_Stackup_Trainer.xlsx" download><span class="stub">Take home</span><b>Uncertainty Stackup Trainer</b><small>Nine lessons that build a budget from scratch. 65 answers that check themselves.</small><span class="dl">.xlsx · 37 KB</span></a>
+  </div>
+  <h3 class="pick-h">Choose your floor</h3>
+  <div class="floor-pick">
+    <button data-setlv="1" class="lvb1"><span class="lv-f">G</span><b>Ground floor</b><small>Mechanical, civil, chemical or curious. Dice, darts and plain words.</small></button>
+    <button data-setlv="2" class="lvb2"><span class="lv-f">B</span><b>Bench</b><small>Calibration technicians: how it is done and what bites you.</small></button>
+    <button data-setlv="3" class="lvb3"><span class="lv-f">E</span><b>Engineer</b><small>An engineering degree: the equations, derived, step by step.</small></button>
+    <button data-setlv="4" class="lvb4"><span class="lv-f">D</span><b>Deep end</b><small>Graduate level: estimators, Bayesian views and where the GUM bends.</small></button>
+  </div>
+</div>
+</header>
+
+<!-- ============ THE CASE ============ -->
+<section class="band gold" id="case">
+<div class="w">
+  <div class="case-head">
+    <div><div class="kicker">Chapter zero</div><h2>The case of the shrinking ±</h2></div>
+    <span class="goal" data-goal="case">Crack both cases</span>
+  </div>
+  <p class="lead">Two budgets that look tidy and are both wrong. Tap the characters, read their alibis, then name the culprit.</p>
+  <h3>Case 1: the hundred-reading miracle</h3>
+  <div class="strip" id="strip-mean"></div>
+  <h3>Case 2: the budget that counted twice</h3>
+  <div class="strip" id="strip-dip"></div>
+</div>
+</section>
+
+<!-- ============ DICE ============ -->
+<section class="band" id="dice">
+<div class="w">
+  <div class="kicker">Chapter 1 · Odds</div>
+  <h2>Dice don't lie: mean, variance and the bell</h2>
+  <div class="two">
+    <div>
+      <p class="lead">Probability is bookkeeping for doubt. Two numbers sum up a pile of outcomes: where it sits (the mean) and how wide it spreads (the standard deviation). Add enough independent pushes together and the pile always becomes a bell.</p>
+      <span class="goal" data-goal="clt">Roll twelve dice a thousand times and watch the bell</span>
+      <div class="lv" data-lv="1" data-t="one die, two dice, many dice">
+        <p>Roll one fair die: every face from 1 to 6 is equally likely, so a pile of results is <b>flat</b>. Roll two and add them: a 7 can happen six ways (1+6, 2+5, …) but a 2 only one way, so the pile becomes a <b>triangle</b>. Roll twelve and the pile is a smooth <b>bell</b>.</p>
+        <p>A measurement error is usually many small pushes added together: a little noise, a little temperature, a little wobble in the cable. That is why bell curves show up all over a calibration lab.</p>
+      </div>
+      <div class="lv" data-lv="2" data-t="reading a histogram">
+        <p>Repeat a reading 30 times and sort the results into bins: that's a histogram, and its shape is evidence. A <b>bell</b> means many small effects. A <b>flat top</b> means one coarse effect dominates, like a display digit that only moves in big steps. <b>Two humps</b> or a lopsided pile mean something changed during the run: a warm-up, a bumped cable, a second operator.</p>
+        <p>Look at the pile before you average it. The math in the rest of this issue assumes the bell; your histogram tells you whether you've earned it.</p>
+      </div>
+      <div class="lv" data-lv="3" data-t="expectation and variance">
+        <p>A discrete random variable <i>X</i> takes value <i>x</i> with probability <i>p</i>(<i>x</i>). Its mean and variance are</p>
+        <div class="eq">μ = Σ x·p(x)        σ² = Σ (x − μ)²·p(x) = E[X²] − μ²</div>
+        <p>One fair die: μ = 3.5 and σ² = (6² − 1)/12 = 35/12, so σ ≈ 1.708. For independent <i>X</i> and <i>Y</i>, means add and so do <b>variances</b>:</p>
+        <div class="eq">E[X + Y] = E[X] + E[Y]        Var(X + Y) = Var X + Var Y</div>
+        <p>So <i>n</i> dice have σ = √(35<i>n</i>/12): it grows as √<i>n</i>, not <i>n</i>. That square root is the root-sum-square rule of Chapter 5, already hiding in a pair of dice. For a continuous variable with density <i>f</i>, swap sums for integrals: a flat density on −<i>a</i>…<i>a</i> gives σ² = <i>a</i>²/3.</p>
+      </div>
+      <div class="lv" data-lv="4" data-t="the central limit theorem">
+        <p><b>Lindeberg–Lévy:</b> for independent, identically distributed terms with finite variance, (<i>S</i><sub><i>n</i></sub> − <i>n</i>μ)/(σ√<i>n</i>) converges in distribution to N(0, 1). <b>Berry–Esseen</b> bounds how fast: sup|<i>F</i><sub><i>n</i></sub> − Φ| ≤ <i>C</i>ρ/(σ³√<i>n</i>) with ρ = E|<i>X</i> − μ|³ and <i>C</i> below 0.48.</p>
+        <p>Measurement errors are not identically distributed, so the relevant version is <b>Lindeberg's condition</b>: no single term may dominate the variance. Characteristic functions make the mechanism visible, since φ<sub>X+Y</sub> = φ<sub>X</sub>·φ<sub>Y</sub> and every product of smooth φ's is pushed toward exp(−<i>t</i>²σ²/2). When one rectangular term dominates, the sum stays flat-topped and the "k = 2 means 95 %" promise fails. That is the case for the Monte Carlo method of JCGM 101.</p>
+      </div>
+    </div>
+    <div class="sticky"><div class="panel">
+      <h4>The dice tower</h4>
+      <div class="row"><span class="small mut">Dice per roll:</span><div class="seg" id="dice-n"><button data-v="1" aria-pressed="true">1</button><button data-v="2">2</button><button data-v="3">3</button><button data-v="6">6</button><button data-v="12">12</button></div></div>
+      <div class="fig" id="dice-fig"></div>
+      <div class="legend"><span><i class="sq c1"></i>Your rolls (simulated)</span><span><i class="c2"></i>Normal curve with the theory's mean and σ</span></div>
+      <div class="row"><button class="btn pri" id="dice-1">Roll once</button><button class="btn" id="dice-100">Roll ×100</button><button class="btn" id="dice-1000">Roll ×1000</button><button class="btn" id="dice-reset">Clear</button></div>
+      <div class="reads">
+        <div class="read"><div class="k">Rolls</div><div class="v" id="dice-rolls"></div></div>
+        <div class="read"><div class="k">Mean (theory)</div><div class="v" id="dice-mean"></div></div>
+        <div class="read hl"><div class="k">s (theory σ)</div><div class="v" id="dice-sd"></div></div>
+      </div>
+      <p class="small" id="dice-msg" aria-live="polite"></p>
+      <p class="note">Rolls use your browser's random numbers. Theory: mean 3.5·n, σ = √(35n/12).</p>
+    </div></div>
+  </div>
+</div>
+</section>
+
+<!-- ============ TYPE A ============ -->
+<section class="band tent" id="typea">
+<div class="w">
+  <div class="kicker">Chapter 2 · Type A</div>
+  <h2>Type A: the shooting gallery</h2>
+  <div class="two">
+    <div>
+      <p class="lead">Type A means you took the data yourself. Fire enough shots and the spread tells you how steady your hand is. It cannot tell you whether the sights are bent.</p>
+      <span class="goal" data-goal="gallery">Fire 30 shots, then reveal the true bull's-eye</span>
+      <div class="lv" data-lv="1" data-t="steady hands, bent sights">
+        <p>Each shot lands a little off. The middle of the cluster (the <b>mean</b>) is a better guess than any single shot, and the size of the cluster (the <b>standard deviation</b>, <i>s</i>) says how shaky the hand is.</p>
+        <p>More shots pin the middle down better, but only by a square root: four times the shots for twice the precision. And if the sights are bent, every shot misses the same way. No amount of shooting reveals that; you need a target whose bull's-eye you already know. In a lab, that target is a <b>reference standard</b>.</p>
+      </div>
+      <div class="lv" data-lv="2" data-t="repeat readings at the bench">
+        <p>Report three things: <i>s</i>, the number of readings <i>n</i>, and which uncertainty you used. Use <i>s</i> when the customer will take a single reading; use <i>s</i>/√<i>n</i> when the result <i>is</i> the mean of your <i>n</i> readings.</p>
+        <p>Take readings the way real calibrations happen: reconnect if customers reconnect, wait if they wait. Few readings make a shaky <i>s</i>: from 5 readings it is only good to about ±35 %. Better: keep a long-term history (pooled <i>s</i> from many runs) and divide by √<i>m</i> for the <i>m</i> readings in today's calibration.</p>
+      </div>
+      <div class="lv" data-lv="3" data-t="why n − 1, and why √n">
+        <p>The sample mean is unbiased, and for independent readings its variance shrinks with <i>n</i>:</p>
+        <div class="eq">x̄ = Σxᵢ / n        E[x̄] = μ        Var(x̄) = σ²/n</div>
+        <p>For the spread, expand around the true mean: Σ(<i>x</i>ᵢ − x̄)² = Σ(<i>x</i>ᵢ − μ)² − <i>n</i>(x̄ − μ)². Taking expectations gives <i>n</i>σ² − σ² = (<i>n</i> − 1)σ², so dividing by <i>n</i> − 1 makes <i>s</i>² unbiased. The mean used up one degree of freedom.</p>
+        <div class="eq">s² = Σ(xᵢ − x̄)² / (n − 1)        u(x̄) = s / √n        ν = n − 1</div>
+        <p>For normal data (<i>n</i> − 1)<i>s</i>²/σ² follows χ² with ν degrees of freedom, so the relative uncertainty of <i>s</i> itself is about 1/√(2ν) (GUM table E.1).</p>
+      </div>
+      <div class="lv" data-lv="4" data-t="estimators under the microscope">
+        <p><i>s</i> is biased low even though <i>s</i>² is not: E[<i>s</i>] = <i>c</i>₄σ with <i>c</i>₄ = √(2/(<i>n</i>−1))·Γ(<i>n</i>/2)/Γ((<i>n</i>−1)/2), about 0.94 at <i>n</i> = 5. An exact interval for σ comes from χ²: [<i>s</i>√(ν/χ²<sub>1−α/2</sub>), <i>s</i>√(ν/χ²<sub>α/2</sub>)].</p>
+        <p>With correlated readings, Var(x̄) = (σ²/<i>n</i>)[1 + 2Σ(1 − <i>k</i>/<i>n</i>)ρ<sub><i>k</i></sub>], and <i>s</i>/√<i>n</i> can be badly optimistic (Zhang 2006). In the Bayesian reading of JCGM 101, a Type A mean is a scaled and shifted t-distribution with ν = <i>n</i> − 1, whose standard deviation is √((<i>n</i>−1)/(<i>n</i>−3))·<i>s</i>/√<i>n</i>. For small <i>n</i> that is noticeably larger than <i>s</i>/√<i>n</i>, and it is undefined for <i>n</i> ≤ 3.</p>
+      </div>
+    </div>
+    <div class="sticky"><div class="panel">
+      <h4>The shooting gallery</h4>
+      <div class="gal" id="gal" aria-label="A paper target strip. Shots land as holes; the orange line is their mean, the light band ±s and the darker band the expanded uncertainty of the mean."></div>
+      <div class="legend"><span><i class="c2"></i>Mean of your shots</span><span><i class="sq" style="background:color-mix(in oklab,var(--c1) 18%,transparent);border:1px solid var(--c1)"></i>±s (one shot)</span><span><i class="sq" style="background:color-mix(in oklab,var(--c1) 40%,transparent)"></i>±k·s/√n (the mean)</span></div>
+      <div class="row"><button class="btn pri" id="gal-1">Fire</button><button class="btn" id="gal-10">Fire ×10</button><button class="btn" id="gal-reveal">Reveal the bull's-eye</button><button class="btn" id="gal-new">New gun</button></div>
+      <div class="reads">
+        <div class="read"><div class="k">Shots n</div><div class="v" id="gal-n"></div></div>
+        <div class="read"><div class="k">Mean x̄</div><div class="v" id="gal-mean"></div></div>
+        <div class="read"><div class="k">s</div><div class="v" id="gal-s"></div></div>
+        <div class="read hl"><div class="k">u(x̄) = s/√n</div><div class="v" id="gal-sem"></div></div>
+      </div>
+      <p class="small" id="gal-msg" aria-live="polite"></p>
+      <div class="fig" id="gal-fig" style="height:220px;min-height:220px"></div>
+      <div class="legend"><span><i class="c1"></i>s: the shakiness of one shot</span><span><i class="c3"></i>s/√n: the uncertainty of the mean</span></div>
+      <p class="note">Shots are simulated, in millimetres. Each new gun gets a hidden sight offset.</p>
+    </div></div>
+  </div>
+</div>
+</section>
+
+<!-- ============ TYPE B ============ -->
+<section class="band" id="typeb">
+<div class="w">
+  <div class="kicker">Chapter 3 · Type B</div>
+  <h2>Type B: the shapes of doubt</h2>
+  <div class="two">
+    <div>
+      <p class="lead">Most of a budget isn't your data: it's a spec sheet, a certificate, a display digit. Type B turns each claim into a standard uncertainty by asking one question: what shape is the doubt?</p>
+      <span class="goal" data-goal="shapes">Match all six claims to their shapes</span>
+      <div class="lv" data-lv="1" data-t="fences and bells">
+        <p>A spec that says "±0.05 °C" is a <b>fence</b>: the true error is somewhere inside, and you have no reason to favor any spot. That's a flat (rectangular) shape. A certificate that says "U = 0.012 °C, k = 2" is a <b>bell</b> someone already measured. A display showing 25.3 could hide anything from 25.25 to 25.35: another fence, half a digit each way.</p>
+        <p>Each shape has a conversion factor (the divisor) that turns "±a" into one standard deviation, so every line in the budget speaks the same language.</p>
+      </div>
+      <div class="lv" data-lv="2" data-t="bench rules of thumb">
+        <table class="stack"><thead><tr><th>The claim</th><th>Shape</th><th>Divide by</th></tr></thead><tbody>
+          <tr><td data-l="Claim">Certificate: U at k = 2</td><td data-l="Shape">Normal</td><td data-l="Divide by">k (here 2)</td></tr>
+          <tr><td data-l="Claim">Certificate: 95 %, no k</td><td data-l="Shape">Normal</td><td data-l="Divide by">1.960</td></tr>
+          <tr><td data-l="Claim">Spec ±a, nothing else known</td><td data-l="Shape">Rectangular</td><td data-l="Divide by">√3 = 1.732</td></tr>
+          <tr><td data-l="Claim">Resolution: one digit d</td><td data-l="Shape">Rectangular on ±d/2</td><td data-l="Divide by">√3, after halving</td></tr>
+          <tr><td data-l="Claim">Likely near the middle</td><td data-l="Shape">Triangular</td><td data-l="Divide by">√6 = 2.449</td></tr>
+          <tr><td data-l="Claim">Piles up at the limits (mismatch, cycling)</td><td data-l="Shape">U-shaped</td><td data-l="Divide by">√2 = 1.414</td></tr>
+        </tbody></table>
+        <p>Classic slips: dividing a certificate's U by √3, forgetting to halve the resolution, and putting the unit under test's own tolerance into the budget (it's what you test against, not an uncertainty).</p>
+      </div>
+      <div class="lv" data-lv="3" data-t="deriving the divisors">
+        <p>A rectangular density on −<i>a</i>…<i>a</i> has height 1/(2<i>a</i>), so</p>
+        <div class="eq">σ² = ∫ x²·(1/2a) dx  (from −a to a)  = a²/3   ⇒   u = a/√3</div>
+        <p>The triangular density (<i>a</i> − |<i>x</i>|)/<i>a</i>² gives <i>a</i>²/6. For the U-shape write <i>x</i> = <i>a</i> sin θ with θ uniform: σ² = <i>a</i>²·E[sin²θ] = <i>a</i>²/2. A trapezoid with half-base <i>a</i> and half-top β<i>a</i> gives <i>a</i>²(1 + β²)/6 (GUM 4.3.9), which slides from triangle (β = 0) to rectangle (β = 1).</p>
+        <p>Type B numbers can have degrees of freedom too: if you trust a value to a relative Δ, ν ≈ ½·Δ⁻² (GUM G.4.2). 10 % doubt gives ν = 50; 25 % gives 8.</p>
+      </div>
+      <div class="lv" data-lv="4" data-t="maximum entropy and kurtosis">
+        <p>Why a rectangle for a bare "±a"? The <b>principle of maximum entropy</b> (Jaynes 1957) picks the least committal distribution consistent with what you know: bounds only gives uniform; a mean and a variance give the normal; a positive quantity with a known mean gives the exponential. JCGM 101 (GUM Supplement 1) tabulates these assignments, including a curvilinear trapezoid for limits that are themselves fuzzy.</p>
+        <p>Shape matters most when one term dominates. Excess kurtosis is −1.2 for the rectangle, −1.5 for the arcsine and −0.6 for the triangle; a dominant rectangle has its 95 % interval at ±0.95<i>a</i> = 1.65σ, so k = 2 over-covers it.</p>
+      </div>
+    </div>
+    <div class="sticky"><div class="panel">
+      <h4>The shape shooter</h4>
+      <div class="row"><div class="seg" id="sh-kind"><button data-v="rect" aria-pressed="true">Rectangular</button><button data-v="tri">Triangular</button><button data-v="ushape">U-shaped</button><button data-v="norm">Normal</button></div></div>
+      <div class="fig" id="sh-fig" style="height:250px;min-height:250px"></div>
+      <div class="legend"><span><i class="sq c1"></i>4,000 simulated draws</span><span><i class="c2"></i>The shape's density</span><span><i class="dash" style="color:var(--mut)"></i>±σ</span></div>
+      <div class="reads">
+        <div class="read"><div class="k">Half-width a</div><div class="v">1</div></div>
+        <div class="read"><div class="k">Divisor</div><div class="v" id="sh-div"></div></div>
+        <div class="read hl"><div class="k">σ = a ÷ divisor</div><div class="v" id="sh-sig"></div></div>
+        <div class="read"><div class="k">s of the draws</div><div class="v" id="sh-s"></div></div>
+      </div>
+      <h4 style="margin-top:20px">Match the claim to its shape</h4>
+      <div class="match" id="match"></div>
+      <div class="row"><button class="btn pri" id="match-check">Check my matches</button></div>
+      <p class="small" id="match-msg" aria-live="polite"></p>
+    </div></div>
+  </div>
+</div>
+</section>
+
+<!-- ============ LEVER ARMS ============ -->
+<section class="band mint" id="lever">
+<div class="w">
+  <div class="kicker">Chapter 4 · The model</div>
+  <h2>Sensitivity coefficients: the lever arms</h2>
+  <div class="two">
+    <div>
+      <p class="lead">Inputs reach the result through a formula. A wobble in one input becomes a bigger or smaller wobble in the result, depending on how steep the formula is right where you are.</p>
+      <span class="goal" data-goal="lever">Find the spot where first-order math says zero and lies</span>
+      <div class="lv" data-lv="1" data-t="gearing">
+        <p>A sensitivity coefficient <i>c</i> is the gearing between an input and the answer: push the input by one unit and the answer moves by <i>c</i>. A steel gauge block grows about 11.5 µm per metre per degree, so a 50 mm block grows 0.575 µm for every degree it's off. That 0.575 µm/°C is <i>c</i> for temperature.</p>
+        <p>Multiply each input's uncertainty by its <i>c</i> and they all end up in the result's units, ready to stack.</p>
+      </div>
+      <div class="lv" data-lv="2" data-t="getting c at the bench">
+        <p>Three ways to get <i>c</i>: from the formula (calculus); from a published coefficient (a tempco in ppm/°C, a pressure coefficient in ppm/kPa); or by experiment, changing the input on purpose and recording the slope.</p>
+        <p>The spreadsheet trick (Kragten's method): nudge the input by a tiny <i>h</i> each way and compute <i>c</i> ≈ [<i>f</i>(<i>x</i> + <i>h</i>) − <i>f</i>(<i>x</i> − <i>h</i>)]/2<i>h</i>. It works for any model you can type into a cell, and it's built into Lesson 4 of the Trainer workbook.</p>
+      </div>
+      <div class="lv" data-lv="3" data-t="first-order propagation">
+        <p>For a model <i>y</i> = <i>f</i>(<i>x</i>₁, …, <i>x</i><sub>N</sub>), a first-order Taylor expansion around the best estimates gives <i>y</i> − <i>y</i>₀ ≈ Σ<i>c</i>ᵢ(<i>x</i>ᵢ − <i>x</i>ᵢ₀) with <i>c</i>ᵢ = ∂<i>f</i>/∂<i>x</i>ᵢ, and therefore (GUM eq. 13)</p>
+        <div class="eq">u²(y) ≈ Σ cᵢ² u²(xᵢ) + 2 Σᵢ<ⱼ cᵢ cⱼ u(xᵢ, xⱼ)</div>
+        <p>For products and powers, relative uncertainties are cleaner: if <i>y</i> = <i>x</i>₁<sup>a</sup><i>x</i>₂<sup>b</sup> then (<i>u</i><sub>y</sub>/<i>y</i>)² = <i>a</i>²(<i>u</i>₁/<i>x</i>₁)² + <i>b</i>²(<i>u</i>₂/<i>x</i>₂)². For <i>P</i> = <i>V</i>²/<i>R</i>: (<i>u</i><sub>P</sub>/<i>P</i>)² = 4(<i>u</i><sub>V</sub>/<i>V</i>)² + (<i>u</i><sub>R</sub>/<i>R</i>)².</p>
+      </div>
+      <div class="lv" data-lv="4" data-t="when linearization lies">
+        <p>If <i>f</i> curves noticeably across ±<i>u</i>, the tangent is the wrong lever. For independent normal inputs the GUM (5.1.2, note) adds Σᵢ Σⱼ [½(∂²<i>f</i>/∂<i>x</i>ᵢ∂<i>x</i>ⱼ)² + (∂<i>f</i>/∂<i>x</i>ᵢ)(∂³<i>f</i>/∂<i>x</i>ᵢ∂<i>x</i>ⱼ²)] <i>u</i>²(<i>x</i>ᵢ)<i>u</i>²(<i>x</i>ⱼ).</p>
+        <p>The extreme case is <i>y</i> = <i>x</i>² at <i>x</i>₀ = 0: the slope is zero, so first order claims <i>u</i>(<i>y</i>) = 0, yet Var(<i>x</i>²) = E[<i>x</i>⁴] − σ⁴ = 2σ⁴, so <i>u</i>(<i>y</i>) = √2·σ². The second-order term recovers exactly that. Past that point use JCGM 101 Monte Carlo: sample the inputs, push every sample through <i>f</i>, and read the output distribution directly, curvature, skew and all.</p>
+      </div>
+    </div>
+    <div class="sticky"><div class="panel">
+      <h4>The lever lab</h4>
+      <div class="row"><div class="seg" id="lv-model"><button data-v="sq" aria-pressed="true">y = x²</button><button data-v="pw">P = V²/R</button><button data-v="ri">R = V/I</button></div></div>
+      <div class="fig" id="lv-fig" style="height:260px;min-height:260px"></div>
+      <div class="legend"><span><i class="c1"></i>The model</span><span><i class="dash c2"></i>Its tangent (first order)</span><span><i class="c3"></i>Monte Carlo ±u(y)</span></div>
+      <div class="ctl"><label for="lv-x">Operating point x₀</label><input type="range" id="lv-x" min="-2.5" max="2.5" step="0.01" value="1"><output></output></div>
+      <div class="ctl"><label for="lv-u">Input uncertainty u(x)</label><input type="range" id="lv-u" min="0.05" max="1" step="0.01" value="0.3"><output></output></div>
+      <div class="reads">
+        <div class="read"><div class="k">c by calculus</div><div class="v" id="lv-c"></div></div>
+        <div class="read"><div class="k">c by nudging</div><div class="v" id="lv-cn"></div></div>
+        <div class="read"><div class="k">First order |c|·u</div><div class="v" id="lv-u1"></div></div>
+        <div class="read hl"><div class="k">Monte Carlo u(y)</div><div class="v" id="lv-umc"></div></div>
+      </div>
+      <p class="small" id="lv-msg" aria-live="polite"></p>
+      <p class="note">Monte Carlo: 20,000 normal draws of x pushed through the model, recomputed as you slide.</p>
+    </div></div>
+  </div>
+</div>
+</section>
+
+<!-- ============ RSS ============ -->
+<section class="band" id="rss">
+<div class="w">
+  <div class="kicker">Chapter 5 · Stacking</div>
+  <h2>Stacking it up: the root-sum-square</h2>
+  <div class="two">
+    <div>
+      <p class="lead">Independent errors don't all max out at once, so you don't add them like weights on a scale. You add them like the sides of a right triangle, and when two errors are linked, the triangle's corner opens or closes.</p>
+      <span class="goal" data-goal="cosine">Make two errors cancel to nothing</span>
+      <div class="lv" data-lv="1" data-t="the stack of washers">
+        <p>Stack five washers, each ±0.05 mm. Worst case: all five come out thick and the stack is 0.25 mm over. In real life some are thick and some thin, and the extremes almost never line up. Add them statistically (square each, add, take the square root) and the realistic stack is about ±0.13 mm at 95 %.</p>
+        <p>Mechanical engineers know this as a statistical tolerance stack-up. Metrologists call it root-sum-square, and it's the heart of every uncertainty budget.</p>
+      </div>
+      <div class="lv" data-lv="2" data-t="RSS at the bench">
+        <p>Use RSS for independent sources, which is most of a budget. Add straight (linearly) when two lines are really the same effect in disguise: one reference used twice, or one temperature acting on two parts in the same direction.</p>
+        <p>Hunt the dominant line. Squares exaggerate the big ones: 3 and 4 combine to 5, and shrinking the 3 all the way to zero still leaves 4. Spend effort on the biggest contributor first; the Auto-Budget ranks them for you.</p>
+      </div>
+      <div class="lv" data-lv="3" data-t="the law of cosines in disguise">
+        <p>The law of propagation of uncertainty, with correlation coefficients <i>r</i>ᵢⱼ:</p>
+        <div class="eq">u_c² = Σ cᵢ²uᵢ² + 2 Σᵢ<ⱼ cᵢcⱼ rᵢⱼ uᵢuⱼ</div>
+        <p>For two terms that's <i>u</i>₁² + <i>u</i>₂² + 2<i>r</i><i>u</i>₁<i>u</i>₂, which is exactly the length² of two vectors <i>u</i>₁ and <i>u</i>₂ placed tip to tail with cos θ = <i>r</i> between their directions:</p>
+        <div class="eq">|u₁ + u₂|² = u₁² + u₂² + 2u₁u₂ cos θ ,   cos θ = r</div>
+        <p><i>r</i> = 0 is a right angle (Pythagoras: RSS). <i>r</i> = +1 lines them up (straight addition). <i>r</i> = −1 points them opposite (<i>u</i>₁ − <i>u</i>₂). Estimate <i>r</i> from paired data as Σ(<i>x</i> − x̄)(<i>y</i> − ȳ)/√[Σ(<i>x</i> − x̄)²Σ(<i>y</i> − ȳ)²].</p>
+      </div>
+      <div class="lv" data-lv="4" data-t="covariance matrices and shared standards">
+        <p>In matrix form <i>u</i>²(<i>y</i>) = <b>c</b>ᵀ<b>U</b><sub>x</sub><b>c</b>, with <b>U</b><sub>x</sub> the input covariance matrix; JCGM 102 extends this to several outputs at once. Correlation is often <i>created</i> by shared inputs: two results calibrated against the same reference share its error, with covariance <i>c</i>₁<i>c</i>₂<i>u</i>²(ref). It cancels in their difference or ratio and adds in their sum, which is why comparisons against a common standard can be far better than either result alone.</p>
+        <p>Tolerance stack-ups add a twist: RSS assumes centered, independent processes. Real shops inflate RSS (a factor of about 1.5 is common) or simulate. And a sum of a few rectangles is not yet normal, so its 95 % factor is below 2.</p>
+      </div>
+    </div>
+    <div class="sticky"><div class="panel">
+      <h4>The vector stacker</h4>
+      <div class="vec" id="vec" aria-label="Two uncertainty arrows placed tip to tail. The angle between them comes from their correlation; the black arrow is the combined uncertainty."></div>
+      <div class="legend"><span><i class="c1"></i>u₁</span><span><i class="c2"></i>u₂</span><span><i style="background:var(--ink)"></i>u_c, the combination</span></div>
+      <div class="ctl"><label for="vec-u1">u₁</label><input type="range" id="vec-u1" min="0.1" max="1" step="0.01" value="0.6"><output></output></div>
+      <div class="ctl"><label for="vec-u2">u₂</label><input type="range" id="vec-u2" min="0.1" max="1" step="0.01" value="0.8"><output></output></div>
+      <div class="ctl"><label for="vec-r">Correlation r</label><input type="range" id="vec-r" min="-1" max="1" step="0.01" value="0"><output></output></div>
+      <div class="reads">
+        <div class="read hl"><div class="k">u_c</div><div class="v" id="vec-uc"></div></div>
+        <div class="read"><div class="k">RSS (r = 0)</div><div class="v" id="vec-rss"></div></div>
+        <div class="read"><div class="k">Straight sum</div><div class="v" id="vec-lin"></div></div>
+        <div class="read"><div class="k">Angle θ</div><div class="v" id="vec-th"></div></div>
+      </div>
+      <p class="small" id="vec-msg" aria-live="polite"></p>
+      <h4 style="margin-top:18px">Tolerance stack: N parts, each ±0.05 mm</h4>
+      <div class="ctl"><label for="stk-n">Parts N</label><input type="range" id="stk-n" min="1" max="20" step="1" value="5"><output></output></div>
+      <div class="hbars" id="stk-bars"></div>
+      <p class="note">Statistical stack: each part rectangular, u = 0.05/√3, combined by RSS and expanded with k = 2.</p>
+    </div></div>
+  </div>
+</div>
+</section>
+
+<!-- ============ WELCH ============ -->
+<section class="band night" id="welch">
+<div class="w">
+  <div class="kicker">Chapter 6 · Stacking</div>
+  <h2>Student's revenge: degrees of freedom and k</h2>
+  <div class="two">
+    <div>
+      <p class="lead">k = 2 promises about 95 %. That promise assumes you know σ exactly. Estimate it from three readings and the promise breaks, unless you let Student's t widen the interval.</p>
+      <span class="goal" data-goal="coverage">Get honest 95 % coverage from three readings</span>
+      <div class="lv" data-lv="1" data-t="the guess-your-weight booth">
+        <p>The barker weighs you three times on a wobbly scale and shouts "you weigh 80 kg, give or take two wobbles!" With only three readings, his idea of the wobble is itself a guess, and often too small. Over a whole night he's wrong far more often than one time in twenty.</p>
+        <p>The fix: when your estimate of the wobble is shaky, claim a wider interval. Student's t-table tells you exactly how much wider.</p>
+      </div>
+      <div class="lv" data-lv="2" data-t="k at the bench">
+        <p>For about 95 % (precisely 95.45 %, the normal ±2σ level): ν = 2 needs k = 4.53, ν = 4 needs 2.87, ν = 9 needs 2.32, ν = 30 needs 2.09, and only ν = ∞ gets k = 2.00.</p>
+        <p>A budget dominated by a Type A term from 3–5 readings needs a big k. A budget dominated by Type B terms (usually ν = ∞) keeps k ≈ 2. The Welch–Satterthwaite formula tells you which situation you're in. Certificates should state k, and often ν<sub>eff</sub>.</p>
+      </div>
+      <div class="lv" data-lv="3" data-t="t and Welch–Satterthwaite">
+        <p>If the readings are normal and <i>s</i> is estimated with ν = <i>n</i> − 1 degrees of freedom, the standardized mean follows Student's t (W. S. Gosset, 1908, who published as "Student" because his employer, Guinness, preferred it):</p>
+        <div class="eq">t = (x̄ − μ) / (s/√n)  ~  t_ν        interval: x̄ ± t_p(ν)·s/√n</div>
+        <p>For a combined uncertainty, Welch–Satterthwaite approximates its degrees of freedom by matching the variance of <i>u</i><sub>c</sub>² to a scaled χ²:</p>
+        <div class="eq">ν_eff = u_c⁴ / Σ (cᵢuᵢ)⁴/νᵢ        k = t_p(ν_eff)        U = k·u_c</div>
+        <p>Truncate ν<sub>eff</sub> to a whole number before looking up k (GUM G.4.1); Excel's TINV does that for you.</p>
+      </div>
+      <div class="lv" data-lv="4" data-t="where the approximation bends">
+        <p>Welch–Satterthwaite matches two moments and assumes every component is normal. It can misstate coverage when one small-ν Type A term competes with non-normal Type B terms, and it has no answer for a Type B term with a dominant rectangular shape.</p>
+        <p>The Bayesian reading (Kacker and Jones 2003; JCGM 101) gives each Type A mean a scaled t-distribution and each Type B a state-of-knowledge distribution, then propagates them by Monte Carlo and reads the coverage interval straight off the output. ILAC P14 requires stating k and the coverage probability, and calls for k from the t-distribution when ν<sub>eff</sub> is small.</p>
+      </div>
+    </div>
+    <div class="sticky"><div class="panel">
+      <h4>The guess-your-weight booth</h4>
+      <div class="ctl"><label for="bo-n">Readings per guess</label><input type="range" id="bo-n" min="2" max="10" step="1" value="3"><output></output></div>
+      <div class="row"><span class="small mut">The barker's k:</span><div class="seg" id="bo-rule"><button data-v="two" aria-pressed="true">Always k = 2</button><button data-v="t">k from Student's t</button></div></div>
+      <div class="row"><button class="btn big pri" id="bo-run">Guess 2,000 weights</button></div>
+      <div class="reads">
+        <div class="read hl"><div class="k">Coverage</div><div class="v" id="bo-cov">–</div></div>
+        <div class="read"><div class="k">k used</div><div class="v" id="bo-k"></div></div>
+        <div class="read"><div class="k">Missed guesses</div><div class="v" id="bo-miss">–</div></div>
+      </div>
+      <p class="small" id="bo-msg" aria-live="polite"></p>
+      <div class="fig" id="bo-fig" style="height:230px;min-height:230px"></div>
+      <div class="legend"><span><i class="c1"></i>Student's t for ν = n − 1</span><span><i class="c2"></i>Normal</span><span><i class="dash" style="color:var(--ink)"></i>±k</span></div>
+      <div class="tbl-wrap"><table class="kt" id="kt" aria-label="Coverage factor k for 95.45 % by degrees of freedom"></table></div>
+      <p class="note">Each guess: n simulated readings of a hidden weight, interval x̄ ± k·s/√n. Target coverage 95.45 %.</p>
+    </div></div>
+  </div>
+</div>
+</section>
+
+<!-- ============ WHAT DATA KNOWS ============ -->
+<section class="band gold" id="embedded">
+<div class="w">
+  <div class="kicker">Chapter 7 · The machine</div>
+  <h2>What your data already knows</h2>
+  <div class="two">
+    <div>
+      <p class="lead">Data taken across days, operators and setups carries all of those effects in its scatter. Split that scatter apart, test it for drift and correlation, and you know exactly which effects you've already measured, and which ones you still owe the budget.</p>
+      <span class="goal" data-goal="factory">Catch a hidden day-to-day effect with the F-test</span>
+      <div class="lv" data-lv="1" data-t="the scatter remembers">
+        <p>Measure only on Monday mornings and your data knows nothing about Tuesday. Measure every day for a month with whoever is on shift, and the scatter now includes Tuesday, the new technician and the afternoon the air conditioning failed.</p>
+        <p>That's the big idea of this issue: <b>anything that changed while you collected the data is already inside the numbers.</b> Anything that never changed, like the reference standard's own error, is invisible to them. Those invisible ones are the only lines you still have to add by hand.</p>
+      </div>
+      <div class="lv" data-lv="2" data-t="design the data">
+        <p>Don't just collect data; design it. Spread readings over days, operators and reconnections the way real calibrations happen. NIST's e-Handbook calls these <b>check-standard</b> measurements: a stable artifact measured routinely, charted on a control chart, and used for the long-term standard deviation of your process.</p>
+        <p>Watch three things before trusting it: a <b>trend</b> (something drifting), runs of readings that lean on each other (<b>autocorrelation</b>), and <b>outliers</b>. Write down what happened before you delete anything.</p>
+      </div>
+      <div class="lv" data-lv="3" data-t="one-way ANOVA">
+        <p>Model reading <i>j</i> on day <i>i</i> as <i>x</i>ᵢⱼ = μ + <i>b</i>ᵢ + <i>e</i>ᵢⱼ, with day effects <i>b</i> (variance σ<sub>b</sub>²) and repeatability noise <i>e</i> (variance σ<sub>r</sub>²). The mean squares have expectations</p>
+        <div class="eq">E[MS_within] = σ_r²        E[MS_between] = σ_r² + n₀σ_b²</div>
+        <p>so <i>s</i><sub>r</sub>² = MS<sub>within</sub> and <i>s</i><sub>b</sub>² = (MS<sub>between</sub> − MS<sub>within</sub>)/<i>n</i>₀, with <i>n</i>₀ = (<i>N</i> − Σ<i>n</i>ᵢ²/<i>N</i>)/(<i>k</i> − 1). F = MS<sub>between</sub>/MS<sub>within</sub> tests σ<sub>b</sub> = 0. The mean of <i>m</i> readings on one day then has</p>
+        <div class="eq">u² = s_b² + s_r²/m        (day-to-day does not average away within a day)</div>
+        <p>Drift: regress daily means on time and test <i>t</i> = <i>b</i>/se(<i>b</i>). Autocorrelation: <i>r</i>₁ = Σ(<i>x</i>ᵢ − x̄)(<i>x</i>ᵢ₊₁ − x̄)/Σ(<i>x</i>ᵢ − x̄)², roughly N(0, 1/<i>n</i>) for independent readings.</p>
+      </div>
+      <div class="lv" data-lv="4" data-t="top-down meets bottom-up">
+        <p>The GUM builds uncertainty <b>bottom-up</b>, one component at a time. ISO 21748 and the Nordtest TR 537 handbook go <b>top-down</b>: take the within-lab reproducibility <i>s</i><sub>R</sub> from long-term data, add the uncertainty of the bias from reference materials or proficiency tests, and stop. The Auto-Budget below is the hybrid: top-down for every effect the data varied, bottom-up for the rest.</p>
+        <p>Refinements: nested designs (days within operators within labs) with REML when unbalanced, negative variance estimates truncated at zero (a biased choice), Satterthwaite degrees of freedom for <i>s</i><sub>b</sub>, the AR(1) factor γ<sub>m</sub> = 1 + 2Σ(1 − <i>k</i>/<i>m</i>)ρ<sup><i>k</i></sup> for correlated runs, and the Allan variance where the ordinary standard deviation never settles (flicker and random-walk noise in clocks and voltage references).</p>
+      </div>
+    </div>
+    <div class="sticky"><div class="panel">
+      <h4>The data factory</h4>
+      <div class="ctl"><label for="fa-sr">Repeatability σ_r</label><input type="range" id="fa-sr" min="0.1" max="2" step="0.05" value="0.5"><output></output></div>
+      <div class="ctl"><label for="fa-sb">Day-to-day σ_b</label><input type="range" id="fa-sb" min="0" max="2" step="0.05" value="0.4"><output></output></div>
+      <div class="ctl"><label for="fa-dr">Drift per day</label><input type="range" id="fa-dr" min="-0.3" max="0.3" step="0.01" value="0"><output></output></div>
+      <div class="ctl"><label for="fa-rho">Correlation ρ</label><input type="range" id="fa-rho" min="0" max="0.9" step="0.05" value="0"><output></output></div>
+      <div class="ctl"><label for="fa-k">Days</label><input type="range" id="fa-k" min="2" max="20" step="1" value="8"><output></output></div>
+      <div class="ctl"><label for="fa-n">Readings per day</label><input type="range" id="fa-n" min="2" max="15" step="1" value="5"><output></output></div>
+      <div class="row"><button class="btn big pri" id="fa-go">Make a batch</button></div>
+      <div class="fig" id="fa-fig" style="height:230px;min-height:230px"></div>
+      <div class="legend"><span><i class="dot c1"></i>Readings</span><span><i class="dot c2"></i>Daily means</span><span><i class="c3"></i>Fitted trend</span></div>
+      <div id="fa-out"></div>
+      <p class="small" id="fa-msg" aria-live="polite"></p>
+      <p class="note">Simulated: you set the truth with the sliders, then see how well the analysis recovers it.</p>
+    </div></div>
+  </div>
+</div>
+</section>
+
+<!-- ============ AUTO-BUDGET ============ -->
+<section class="band tent" id="auto">
+<div class="w">
+  <div class="kicker">Chapter 8 · The machine</div>
+  <h2>The Auto-Budget: paste data, get a budget</h2>
+  <div class="two">
+    <div>
+      <p class="lead">Everything so far, wired together. Paste your readings and the machine runs every test in this issue, pulls out every uncertainty your data can see, and leaves you a short list: only the effects your data never saw. Fill those in and the certificate line writes itself.</p>
+      <span class="goal" data-goal="auto">Finish a budget with at least one Type B line</span>
+      <div class="lv" data-lv="1" data-t="how to drive it">
+        <p>Paste numbers (one column per day, or one long column), tick what changed while you collected them, type the few Type B values the machine asks for, and read the answer at the bottom. The sample buttons load ready-made data sets; the first is the same example as the Excel template, so you can check that both give the same answer.</p>
+      </div>
+      <div class="lv" data-lv="2" data-t="what each verdict means">
+        <p><b>Outlier</b>: a reading too far out to be noise; check your notes, don't just delete it. <b>Shape</b>: whether the bell assumption behind k holds. <b>Trend</b>: the process moved while you measured. <b>Memory</b>: neighbouring readings lean on each other, so averaging helps less than √n. <b>Day-to-day</b>: groups differ by more than their own scatter explains. <b>Resolution</b>: whether the display digit is already visible in the scatter.</p>
+      </div>
+      <div class="lv" data-lv="3" data-t="the math inside">
+        <p>One-way ANOVA gives <i>s</i><sub>r</sub>, <i>s</i><sub>b</sub> and their degrees of freedom (Satterthwaite for <i>s</i><sub>b</sub>). The repeatability line is <i>s</i><sub>r</sub>·√(γ<sub>m</sub>/(<i>m</i>·<i>d</i>)) with the AR(1) factor γ<sub>m</sub> applied only when <i>r</i>₁ is significant. Grubbs compares the largest deviation from its own group mean, scaled by <i>s</i><sub>r</sub>, with ((<i>N</i>−1)/√<i>N</i>)·√(<i>t</i>²/(<i>N</i>−2+<i>t</i>²)). Anderson–Darling uses the D'Agostino–Stephens p-values. Type B lines become <i>u</i> = value ÷ divisor × |<i>c</i>|; then <i>u</i><sub>c</sub> by RSS, ν<sub>eff</sub> by Welch–Satterthwaite, k = <i>t</i><sub>95.45 %</sub>(⌊ν<sub>eff</sub>⌋), and U rounded up to two significant digits.</p>
+      </div>
+      <div class="lv" data-lv="4" data-t="limits of the machine">
+        <p>It's first-order GUM: linear model, independent inputs, groups treated as random effects, the trend tested against group order (or your times). It doesn't know your measurement model, so sensitivity coefficients stay your job. For strongly non-linear models, a dominant non-normal term or tiny data sets, check it with a Monte Carlo run (JCGM 101).</p>
+      </div>
+      <div class="words"><b>Type A or Type B?</b> Strictly, anything computed from your own data is Type A, and everything else is Type B (GUM 4.2 and 4.3). Labs often say "Type B" loosely for everything in the budget. Either way the goal is the same: get every effect your data saw out of the data, then add only what it couldn't see.</div>
+    </div>
+    <div class="sticky"><div class="panel">
+      <h4>How the machine thinks</h4>
+      <ol class="small" style="margin:0;padding-left:20px;line-height:1.6">
+        <li><b>Read</b> the numbers, groups and digit step.</li>
+        <li><b>Test</b> them: outliers, shape, trend, memory, day-to-day and resolution.</li>
+        <li><b>Extract</b> repeatability, day-to-day and drift lines from the data.</li>
+        <li><b>Map</b> what varied during the data to the Type B effects it already covers.</li>
+        <li><b>Ask</b> you only for the effects the data never saw.</li>
+        <li><b>Combine</b> them: RSS, ν<sub>eff</sub>, k, U and a statement ready for a certificate.</li>
+      </ol>
+      <p class="note" style="margin-top:12px">Your data never leaves this page: everything runs in your browser. Export the finished budget straight into the Excel template.</p>
+    </div></div>
+  </div>
+  <div class="panel ab" id="ab"></div>
+</div>
+</section>
+
+<!-- ============ BENCH ============ -->
+<section class="band" id="bench">
+<div class="w">
+  <div class="kicker">Chapter 9 · Bench</div>
+  <h2>Take it home: workbooks, cheat sheet, drill</h2>
+  <div class="two">
+    <div>
+      <p class="lead">Two workbooks to keep, every formula from this issue on one page, and a drill to make it reflex.</p>
+      <span class="goal" data-goal="reflex">Score 8 of 10 in the reflex drill</span>
+      <div class="tickets" style="margin-top:6px">
+        <a class="ticket" href="files/Uncertainty_Budget_Template.xlsx" download><span class="stub">Practical</span><b>Uncertainty Budget Template</b><small>Data → Type A (ANOVA, drift, autocorrelation, Grubbs, shape and resolution checks, each with a verdict) → Budget with an "already in data?" switch, Welch–Satterthwaite, k from TINV, rounded U, a statement and the TUR.</small><span class="dl">.xlsx · 77 KB</span></a>
+        <a class="ticket" href="files/Uncertainty_Stackup_Trainer.xlsx" download><span class="stub">Teaching</span><b>Uncertainty Stackup Trainer</b><small>Nine lessons from mean and spread to the boss level, each with a worked example you can click through and answers that turn green when right.</small><span class="dl">.xlsx · 37 KB</span></a>
+      </div>
+      <h3>The whole issue on one card</h3>
+      <div class="cheat">
+        <div class="eq"><small>Type A</small>x̄ = Σxᵢ/n · s = √(Σ(xᵢ − x̄)²/(n − 1)) · u(x̄) = s/√n · ν = n − 1</div>
+        <div class="eq"><small>Type B divisors</small>U at k → k · 95 % → 1.960 · rectangle √3 · triangle √6 · U-shape √2 · resolution: halve, then √3</div>
+        <div class="eq"><small>Sensitivity</small>cᵢ = ∂y/∂xᵢ ≈ [f(x + h) − f(x − h)]/2h · contribution |cᵢ|·uᵢ</div>
+        <div class="eq"><small>Combine</small>u_c = √Σ(cᵢuᵢ)² · add 2·r·u₁u₂ when correlated</div>
+        <div class="eq"><small>Coverage</small>ν_eff = u_c⁴ / Σ(cᵢuᵢ)⁴/νᵢ · k = t₉₅.₄₅(⌊ν_eff⌋) · U = k·u_c</div>
+        <div class="eq"><small>From long-term data</small>s_r² = MS_w · s_b² = (MS_b − MS_w)/n₀ · u² = s_b² + s_r²/m</div>
+        <div class="eq"><small>Report</small>round U up to 2 significant digits · result to the same place · state k and p · TUR = tolerance / U</div>
+      </div>
+      <div class="lv" data-lv="2" data-t="reporting at the bench">
+        <p>Write the result as <i>y</i> ± <i>U</i> with its unit, then "(k = 2.00, coverage probability about 95 %)". Round <i>U</i> up to two significant digits and the result to the same decimal place. A test uncertainty ratio of 4 : 1 or better is the classic comfort zone; below it, decide with guard bands, as in the risk chapter of the <a href="../eo-metrology/#risk">electro-optics issue</a>.</p>
+      </div>
+    </div>
+    <div class="sticky"><div class="panel">
+      <h4>Reflex drill</h4>
+      <div id="rx"></div>
+    </div></div>
+  </div>
+</div>
+</section>
+
+<footer class="band tent">
+<div class="w">
+  <h3>Sources</h3>
+  <div class="srcs">
+    <div><h4>Uncertainty</h4><ul>
+      <li>JCGM 100:2008 (GUM), JCGM 101:2008 (Monte Carlo), JCGM 102:2011 and JCGM 200:2012 (VIM), <a href="https://www.bipm.org/en/committees/jc/jcgm/publications">JCGM publications</a>.</li>
+      <li>B. N. Taylor and C. E. Kuyatt, NIST Technical Note 1297, <a href="https://www.nist.gov/pml/nist-technical-note-1297">guidelines for evaluating and expressing uncertainty</a>.</li>
+      <li>EA-4/02 M:2022, evaluation of the uncertainty of measurement in calibration; ILAC P14:09/2020, policy for measurement uncertainty in calibration.</li>
+      <li>ISO 21748:2017 and Nordtest TR 537, uncertainty from repeatability, reproducibility and trueness data.</li>
+      <li>R. Kacker and A. Jones, On use of Bayesian statistics to make the GUM consistent, Metrologia 40 (2003) 235–248.</li>
+    </ul></div>
+    <div><h4>Statistics</h4><ul>
+      <li>NIST/SEMATECH <a href="https://www.itl.nist.gov/div898/handbook/">e-Handbook of Statistical Methods</a>, chapter 2, measurement process characterization.</li>
+      <li>Student, The probable error of a mean, Biometrika 6 (1908) 1–25. B. L. Welch, Biometrika 34 (1947) 28–35. F. E. Satterthwaite, Biometrics Bulletin 2 (1946) 110–114.</li>
+      <li>F. E. Grubbs, Technometrics 11 (1969) 1–21. R. B. D'Agostino and M. A. Stephens, Goodness-of-Fit Techniques (1986).</li>
+      <li>N. F. Zhang, uncertainty of the mean of autocorrelated measurements, Metrologia 43 (2006) S276–S281. J. Kragten, Analyst 119 (1994) 2161–2165.</li>
+      <li>E. T. Jaynes, Information theory and statistical mechanics, Physical Review 106 (1957) 620. F. Galton, Natural Inheritance (1889), the bean machine.</li>
+    </ul></div>
+  </div>
+  <p class="note">A study aid built from published sources. Example data, sample data sets and instrument numbers are invented for teaching, not any instrument's or lab's figures. <a href="../metrology/">Back to the metrology menu</a>.</p>
+</div>
+</footer>
+
+<script src="../kit/core.js"></script>
+<script src="js/config.js"></script>
+<script src="../kit/nav.js"></script>
+<script src="../kit/fx.js"></script>
+<script src="../kit/levels.js"></script>
+<script src="../kit/cast.js"></script>
+<script src="../kit/drill.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/samples.js"></script>
+<script src="js/lab.js"></script>
+<script src="js/lab2.js"></script>
+<script src="js/auto.js"></script>
+</body>
+</html>

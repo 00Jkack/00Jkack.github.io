@@ -23,7 +23,7 @@
 .who{display:grid;gap:10px}
 .who div{display:grid;grid-template-columns:40px minmax(0,1fr);gap:10px;align-items:center;background:var(--pan);border:3px solid var(--ink);border-radius:10px;padding:10px 12px;box-shadow:4px 4px 0 var(--shadow);font-size:15.5px}
 .who .lv-f{width:34px;height:34px;font-size:20px}
-.labs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(16px,2.4vw,30px)}
+.labs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(16px,2.4vw,30px)}
 .lab{position:relative;display:flex;flex-direction:column;text-decoration:none;color:#111;background:#fffef7;border:4px solid #000;border-radius:6px;box-shadow:9px 9px 0 #000;overflow:hidden;transition:transform .16s cubic-bezier(.2,1.3,.4,1),box-shadow .16s}
 .lab:hover,.lab:focus-visible{transform:translate(-3px,-4px) rotate(-.6deg);box-shadow:13px 13px 0 #000}
 .lab:focus-visible{outline:4px dashed var(--blue);outline-offset:6px}
@@ -42,13 +42,15 @@
 .lab.eo .mast{background:#e8112d}
 .lab.dc .mast{background:#3b1c8c}
 .lab.rf .mast{background:#0b2a6b}
+.lab.st .mast{background:#0e6e78}
 .book{display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr);gap:clamp(16px,3vw,34px);align-items:center;background:var(--pan);border:4px solid var(--ink);border-radius:8px;box-shadow:9px 9px 0 var(--shadow);padding:clamp(14px,2.4vw,24px)}
 .book img{width:100%;height:auto;display:block;border:3px solid #000;box-shadow:7px 7px 0 #000;transform:rotate(-2deg)}
 .book h3{font-size:clamp(30px,3.2vw,44px);margin:0 0 6px}
 .tips{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
 .tips div{background:var(--pan);border:3px solid var(--ink);border-radius:10px;padding:12px 14px;box-shadow:4px 4px 0 var(--shadow);font-size:15.5px}
 .tips b{display:block;font:21px/1 var(--display);letter-spacing:.05em;margin-bottom:6px}
-@media(max-width:980px){.labs{grid-template-columns:minmax(0,1fr)}.lab svg.art{max-height:220px;object-fit:cover}}
+@media(max-width:1240px){.labs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:700px){.labs{grid-template-columns:minmax(0,1fr)}.lab svg.art{max-height:220px;object-fit:cover}}
 @media(max-width:900px){.hub-hero{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:560px){.book{grid-template-columns:minmax(0,1fr)}.book img{max-width:240px}}
 </style>
@@ -63,12 +65,12 @@
 
 <header class="band cover" id="top">
 <div class="w">
-  <div class="masthead"><span class="issue">The series</span><span class="price">Three labs and a book</span></div>
+  <div class="masthead"><span class="issue">The series</span><span class="price">Four labs and a book</span></div>
   <div class="hub-hero">
     <div>
       <h1>Electrical engineering in metrology!</h1>
       <div class="subtitle">From the ground floor to the deep end</div>
-      <p class="lead">How do we know a laser puts out 1.000 mW, a meter reads a true 10 V, or a radar hears what it should? Each lab answers with comic strips, hands-on instruments and badges, and explains every idea four ways, so a mechanical engineer and a physicist can read the same page.</p>
+      <p class="lead">How do we know a laser puts out 1.000 mW, a meter reads a true 10 V, a radar hears what it should, or how big the ± on any of them is? Each lab answers with comic strips, hands-on instruments and badges, and explains every idea four ways, so a mechanical engineer and a physicist can read the same page.</p>
     </div>
     <div class="who" aria-label="Who each floor is for">
       <div><span class="lv-f" style="background:var(--fl1)">G</span><span><b>Ground floor:</b> mechanical, civil, chemical or just curious. Analogies first.</span></div>
@@ -91,7 +93,7 @@
 <section class="band pan" id="labs">
 <div class="w">
   <div class="kicker">Pick an issue</div>
-  <h2>Three labs</h2>
+  <h2>Four labs</h2>
   <div class="labs">
     <a class="lab eo" href="../eo-metrology/" data-key="eo-metrology-v1" data-total="12">
       <div class="mast"><span>Issue #1</span><span>Lasers</span></div>
@@ -140,6 +142,24 @@
         <span class="t">Signals from deep space</span>
         <span class="z">RF and microwave: echoes, power and the faintest signals.</span>
         <ul><li>Fly a probe across the Smith chart</li><li>Calibrate a network analyzer with three standards</li><li>Close a link to a probe 150 AU away</li></ul>
+        <div class="foot"><span class="go">Open</span><span class="badges"><i><b></b></i><span class="cnt"></span></span></div>
+      </div>
+    </a>
+    <a class="lab st" href="../stats-metrology/" data-key="ee-stats-v1" data-total="10">
+      <div class="mast"><span>Issue #4</span><span>Carnival of chance</span></div>
+      <svg class="art" viewBox="0 0 300 150" aria-hidden="true">
+        <rect width="300" height="150" fill="#fff4e6"/>
+        <g fill="#f7d9d5"><rect width="30" height="150"/><rect x="60" width="30" height="150"/><rect x="120" width="30" height="150"/><rect x="180" width="30" height="150"/><rect x="240" width="30" height="150"/></g>
+        <g fill="#257de0" stroke="#000" stroke-width="2"><rect x="96" y="104" width="16" height="28"/><rect x="114" y="76" width="16" height="56"/><rect x="132" y="44" width="16" height="88"/><rect x="150" y="38" width="16" height="94"/><rect x="168" y="62" width="16" height="70"/><rect x="186" y="96" width="16" height="36"/></g>
+        <path d="M70 132C112 132 126 30 150 30S188 132 230 132" fill="none" stroke="#f47230" stroke-width="4"/>
+        <path d="M14 132h272" stroke="#000" stroke-width="3"/>
+        <g transform="rotate(-12 50 74)"><rect x="30" y="54" width="40" height="40" rx="8" fill="#fff" stroke="#000" stroke-width="3"/><circle cx="41" cy="65" r="3.6" fill="#d8172f"/><circle cx="50" cy="74" r="3.6" fill="#d8172f"/><circle cx="59" cy="83" r="3.6" fill="#d8172f"/></g>
+        <g transform="rotate(14 252 62)"><rect x="232" y="42" width="40" height="40" rx="8" fill="#fff" stroke="#000" stroke-width="3"/><circle cx="243" cy="53" r="3.6" fill="#d8172f"/><circle cx="261" cy="53" r="3.6" fill="#d8172f"/><circle cx="243" cy="71" r="3.6" fill="#d8172f"/><circle cx="261" cy="71" r="3.6" fill="#d8172f"/></g>
+      </svg>
+      <div class="body">
+        <span class="t">Odds &amp; errors</span>
+        <span class="z">Statistics and probability: Type A, Type B and a budget that writes itself.</span>
+        <ul><li>Drop balls through a bean machine</li><li>Catch the bias a shooting gallery can't see</li><li>Paste your data into the Auto-Budget</li><li>Two Excel workbooks to take home</li></ul>
         <div class="foot"><span class="go">Open</span><span class="badges"><i><b></b></i><span class="cnt"></span></span></div>
       </div>
     </a>
@@ -192,7 +212,7 @@
     a.addEventListener('click', (e) => {
       if (e.ctrlKey || e.metaKey || e.shiftKey || e.button !== 0) return;
       e.preventDefault();
-      EO.hit(a.classList.contains('eo') ? 'ZAP!' : a.classList.contains('dc') ? 'KRAKOOM!' : 'PING!', e.clientX || e.clientY ? e : a, a.classList.contains('rf') ? 'ping' : 'zap', { size: 44, c: a.classList.contains('eo') ? 'red' : 'blue' });
+      EO.hit(a.classList.contains('eo') ? 'ZAP!' : a.classList.contains('dc') ? 'KRAKOOM!' : a.classList.contains('st') ? 'PLINK!' : 'PING!', e.clientX || e.clientY ? e : a, a.classList.contains('rf') ? 'ping' : 'zap', { size: 44, c: a.classList.contains('eo') ? 'red' : 'blue' });
       setTimeout(() => { location.href = a.href; }, EO.reduced() ? 0 : 360);
     });
   });
